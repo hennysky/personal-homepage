@@ -1,77 +1,55 @@
 #!/bin/bash
+set -euo pipefail
 
 # ==========================================
-# 个人主页 ECS 一键部署脚本 (v2 - 含自动图片压缩)
+# 个人主页 ECS 一键部署脚本 (v3 - 零误删安全版)
 # ==========================================
 
-# ECS 配置信息
 SERVER_IP="8.152.214.247"
 SERVER_USER="root"
 REMOTE_DIR="/var/www/personal-homepage"
+SSH_KEY="$HOME/.ssh/ecs_homepage"
+SSH_OPTS="-i $SSH_KEY -o IdentitiesOnly=yes"
 
-# 确保 Homebrew 工具（sips/pngquant）在 PATH 里
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-
-# 图片压缩配置 (0-100, 越低体积越小，75~80 对肉眼几乎无损)
-IMAGE_QUALITY=78
-
-# ─────────────────────────────────────────
-echo "🖼️  [1/4] 压缩图片资源... (质量 $IMAGE_QUALITY%)"
-# ─────────────────────────────────────────
-
-PUBLIC_DIR="./public/assets/projects"
-if [ -d "$PUBLIC_DIR" ]; then
-  # 使用 Mac 自带的 sips 压缩 JPEG
-  find "$PUBLIC_DIR" -name "*.jpg" -o -name "*.jpeg" | while read f; do
-    sips --setProperty formatOptions "$IMAGE_QUALITY" "$f" &>/dev/null
-  done
-
-  # 检查是否安装了 pngquant 进行 PNG 压缩
-  if command -v pngquant &>/dev/null; then
-    find "$PUBLIC_DIR" -name "*.png" | while read f; do
-      pngquant --quality=65-80 --force --skip-if-larger -o "$f" "$f" 2>/dev/null
-    done
-    echo "✅ JPEG + PNG 压缩完成!"
-  else
-    echo "✅ JPEG 压缩完成! (提示: 安装 pngquant 可额外压缩 PNG: brew install pngquant)"
-  fi
-else
-  echo "⚠️  未找到图片目录，跳过压缩。"
+if [ -d "$HOME/.nvm/versions/node" ]; then
+  LATEST_NODE=$(ls "$HOME/.nvm/versions/node" | sort -V | tail -1)
+  [ -n "${LATEST_NODE:-}" ] && export PATH="$HOME/.nvm/versions/node/$LATEST_NODE/bin:$PATH"
 fi
 
-# ─────────────────────────────────────────
-echo "🚀 [2/4] 开始构建生产环境版本..."
-# ─────────────────────────────────────────
-export PATH="$HOME/.nvm/versions/node/$(ls $HOME/.nvm/versions/node/ | tail -1)/bin:$PATH" 2>/dev/null || true
-
+echo "🔍 [1/4] 类型检查与生产构建..."
+npm run lint
 npm run build
+echo "✅ 构建完成！"
 
-if [ $? -ne 0 ]; then
-    echo "❌ 打包失败，请检查前端代码。"
-    exit 1
-fi
-echo "✅ 打包完成！"
+echo "🛟 [2/4] 创建远程备份 (保留最近 5 份)..."
+BACKUP_NAME="personal-homepage-$(date +%Y%m%d-%H%M%S).tar.gz"
+ssh $SSH_OPTS ${SERVER_USER}@${SERVER_IP} "
+  mkdir -p /root/backups && \
+  tar -czf /root/backups/${BACKUP_NAME} -C /var/www personal-homepage && \
+  ls -t /root/backups/personal-homepage-*.tar.gz | tail -n +6 | xargs -r rm -f
+"
+echo "✅ 已备份: /root/backups/${BACKUP_NAME}"
 
-# ─────────────────────────────────────────
-echo "📦 [3/4] 上传至服务器: $SERVER_IP"
-echo "🔐 提示：接下来可能会要求你输入服务器密码。"
-# ─────────────────────────────────────────
+echo "📦 [3/4] 增量上传至 ${SERVER_USER}@${SERVER_IP}:${REMOTE_DIR} (保留 /shelf、/pro 等线上目录)..."
+rsync -avz \
+  --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+  -e "ssh $SSH_OPTS" \
+  dist/ ${SERVER_USER}@${SERVER_IP}:${REMOTE_DIR}/
 
 rsync -avz --delete \
   --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
-  -e "ssh -i ~/.ssh/ecs_homepage" \
-  dist/ ${SERVER_USER}@${SERVER_IP}:${REMOTE_DIR}/
+  -e "ssh $SSH_OPTS" \
+  dist/faces/ ${SERVER_USER}@${SERVER_IP}:${REMOTE_DIR}/faces/
 
-if [ $? -ne 0 ]; then
-    echo "❌ 部署失败，请检查网络或密码是否正确。"
-    exit 1
-fi
+rsync -avz --delete \
+  --chmod=Du=rwx,Dg=rx,Do=rx,Fu=rw,Fg=r,Fo=r \
+  -e "ssh $SSH_OPTS" \
+  dist/shots/ ${SERVER_USER}@${SERVER_IP}:${REMOTE_DIR}/shots/
 
-# ─────────────────────────────────────────
-echo "⚙️  [4/4] 远程 Nginx 重载配置..."
-# ─────────────────────────────────────────
-ssh -i ~/.ssh/ecs_homepage ${SERVER_USER}@${SERVER_IP} "nginx -s reload" 2>/dev/null && echo "✅ Nginx 重载完成" || echo "⚠️  Nginx 重载跳过（可能需要手动执行）"
+echo "⚙️  [4/4] 校验并重载远程 Nginx..."
+ssh $SSH_OPTS ${SERVER_USER}@${SERVER_IP} "nginx -t && nginx -s reload"
 
 echo ""
 echo "🎉 部署成功！"
-echo "🌐 访问: http://$SERVER_IP"
+echo "🌐 主站: https://yinqijun.com"

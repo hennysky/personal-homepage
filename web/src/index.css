@@ -1,155 +1,162 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
+/* Cool fog page, near-black ink; the cobalt disc and mustard marker come from Otis himself. */
+:root {
+  --page: #e8ebf1;
+  --ink: #12141b;
+  --mute: #12141b99;
+  --line: #12141b1f;
+  --field: #f6f7fa;
+  --disc: #2f4bf0;
+  --sun: #f2b31b;
+  --warn: #e8412c;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --page: #0e1015;
+  --ink: #eef0f5;
+  --mute: #eef0f599;
+  --line: #eef0f526;
+  --field: #171a21;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-disc: var(--disc);
+  --color-sun: var(--sun);
+  --color-warn: var(--warn);
+}
 
 @theme {
-  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: 'Satoshi', 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', 'Microsoft YaHei', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', 'Songti SC', Georgia, serif;
+  --font-wide: 'Unbounded', 'Satoshi', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
-  --color-primary: var(--c-primary);
-  --color-accent: var(--c-accent);
-  --color-bg: var(--c-bg);
-  --color-surface: var(--c-surface);
-  --color-surface-hover: var(--c-surface-hover);
-  --color-heading: var(--c-heading);
-  --color-body: var(--c-body);
-  --color-muted: var(--c-muted);
-  --color-border: var(--c-border);
-  --color-card-border: var(--c-card-border);
+  --text-lede: clamp(14px, 1.05vw, 16px);
+  --text-lede--line-height: 1.5;
+  --text-lede--letter-spacing: -0.006em;
+  --text-ui: 12px;
+  --text-ui--line-height: 1;
+  --text-ui--letter-spacing: 0.08em;
+  --text-micro: 11px;
+  --text-micro--line-height: 1.2;
+  --text-micro--letter-spacing: 0.1em;
+  --text-wordmark: clamp(15px, 1.35vw, 20px);
+  --text-wordmark--line-height: 1;
 }
 
-@layer base {
-  /* LIGHT MODE (Clean, contemporary, warm off-white, matching elaya.design) */
-  :root {
-    color-scheme: light;
-    --c-primary: #18181B;
-    --c-accent: #3B82F6;
-    --c-bg: #F3F4F6;
-    --c-surface: #FFFFFF;
-    --c-surface-hover: #F9FAFB;
-    --c-heading: #111827;
-    --c-body: #4B5563;
-    --c-muted: #9CA3AF;
-    --c-border: rgba(0, 0, 0, 0.08);
-    --c-card-border: rgba(0, 0, 0, 0.06);
-  }
-
-  /* DARK MODE (Deep Obsidian, crisp specular borders) */
-  [data-theme="dark"] {
-    color-scheme: dark;
-    --c-primary: #F4F4F5;
-    --c-accent: #60A5FA;
-    --c-bg: #090B0E;
-    --c-surface: #11141A;
-    --c-surface-hover: #161A22;
-    --c-heading: #F9FAFB;
-    --c-body: #9CA3AF;
-    --c-muted: #6B7280;
-    --c-border: rgba(255, 255, 255, 0.1);
-    --c-card-border: rgba(255, 255, 255, 0.08);
-  }
-
-  body {
-    @apply bg-bg text-body font-sans antialiased;
-    margin: 0;
-    min-height: 100dvh;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    overflow-x: hidden;
-  }
-
-  ::selection {
-    background: rgba(59, 130, 246, 0.25);
-    color: var(--c-heading);
-  }
+html,
+body,
+#root {
+  min-height: 100%;
+}
+html {
+  background: var(--page);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s;
+}
+body {
+  margin: 0;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  background: var(--page);
 }
 
-@layer utilities {
-  /* Hide scrollbar */
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
+/* Satoshi Black, tracked in hard — it reads as one slab behind the head. */
+.headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+  text-transform: uppercase;
+}
 
-  /* Dot Grid Pattern */
-  .dot-grid {
-    background-image: radial-gradient(rgba(0, 0, 0, 0.12) 1px, transparent 1px);
-    background-size: 14px 14px;
-  }
-  [data-theme="dark"] .dot-grid {
-    background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
-  }
+/* The marker sits on the lower half of the name, like a highlighter pass. */
+.marker {
+  background: linear-gradient(transparent 52%, var(--sun) 52%, var(--sun) 92%, transparent 92%);
+  padding-inline: 0.04em;
+}
 
-  /* Linear Grid Pattern */
-  .line-grid {
-    background-size: 32px 32px;
-    background-image: 
-      linear-gradient(to right, rgba(0, 0, 0, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
-  }
-  [data-theme="dark"] .line-grid {
-    background-image: 
-      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  }
-
-  /* Ambient Glow in Background */
-  .ambient-glow {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: 
-      radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.03), transparent 40%),
-      radial-gradient(circle at 90% 80%, rgba(99, 102, 241, 0.03), transparent 40%);
-  }
-  [data-theme="dark"] .ambient-glow {
-    background: 
-      radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.06), transparent 50%),
-      radial-gradient(circle at 85% 75%, rgba(99, 102, 241, 0.05), transparent 50%);
+/* Stage tucks up under the headline so the hair breaks over the type. */
+.stage {
+  margin-top: calc(var(--mega, 80px) * -0.3);
+}
+@media (min-width: 768px) {
+  .stage {
+    margin-top: calc(var(--mega, 160px) * -0.62);
   }
 }
 
-/* ════════════════════════════════════════════════════════════
-   PRINT STYLES (A4 CLEAN RESUME PDF EXPORT)
-   ════════════════════════════════════════════════════════════ */
-@media print {
-  html, body {
-    background: #ffffff !important;
-    color: #111827 !important;
-    height: auto !important;
-    min-height: auto !important;
-    overflow: visible !important;
-    display: block !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    font-size: 12px !important;
-  }
+/* Grab cursor: a ring that shows over the face and tightens while held. */
+.grab-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.grab-ring::before,
+.grab-ring::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  transition:
+    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.18s;
+  opacity: 0;
+}
+.grab-ring::before {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1.5px solid #fff;
+  mix-blend-mode: difference;
+  transform: scale(0.6);
+}
+.grab-ring::after {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  mix-blend-mode: difference;
+}
+.grab-ring[data-on='1']::before,
+.grab-ring[data-on='1']::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.grab-ring[data-held='1']::before {
+  transform: scale(0.62);
+}
 
-  #root {
-    display: block !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
+.hint {
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
 
-  .no-print {
-    display: none !important;
-  }
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--disc);
+  outline-offset: 2px;
+}
 
-  .print-only {
-    display: block !important;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-
-  .print-avoid-break {
-    page-break-inside: avoid;
-    break-inside: avoid;
-  }
-
-  * {
-    box-shadow: none !important;
-    border-color: #e5e7eb !important;
-    text-shadow: none !important;
+  .grab-ring::before,
+  .grab-ring::after,
+  .hint {
+    transition: none;
   }
 }
