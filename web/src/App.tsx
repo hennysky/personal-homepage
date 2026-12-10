@@ -255,6 +255,8 @@ export default function App() {
       setProjectKey(action);
     } else if (action === 'collab') {
       document.getElementById('collab')?.scrollIntoView({behavior: 'smooth'});
+    } else if (action === 'mopet') {
+      window.open(person.mopet, '_blank', 'noopener,noreferrer');
     } else if (action === 'shelf') {
       window.open(person.shelf, '_blank', 'noopener,noreferrer');
     }

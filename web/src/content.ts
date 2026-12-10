@@ -5,6 +5,7 @@ export const person = {
   email: 'yinqijun@aliyun.com',
   twitter: 'https://x.com/ynqjn25283',
   github: 'https://github.com/hennysky',
+  mopet: 'https://yinqijun.com/mopet/',
   shelf: 'https://yinqijun.com/shelf/',
   resume: '/yinqijun-resume.pdf',
   resumeFilename: '尹启钧-AI产品经理与FDE-简历.pdf',
@@ -17,6 +18,7 @@ export const navLinks = [
   {label: '造物', href: '#projects'},
   {label: '履历', href: '#track'},
   {label: '合作', href: '#collab'},
+  {label: '捏捏宠 ↗', href: person.mopet, external: true},
   {label: '书架 ↗', href: person.shelf, external: true},
 ];
 
@@ -28,6 +30,7 @@ export const bio = [
 
 /** Shipped projects & work — set as wordmarks in different faces, like a press strip. */
 export const press = [
+  {name: 'MoPet 捏捏宠', font: 'font-display font-bold tracking-[-0.02em]', action: 'mopet' as const},
   {name: 'Lakehouse OS', font: 'font-serif italic', action: 'arch' as const},
   {name: 'DSHNOTCH', font: 'font-wide tracking-[0.08em]', action: 'dshnotch' as const},
   {name: 'ai-skills', font: 'font-display font-black lowercase tracking-[-0.04em]', action: 'skills' as const},
@@ -130,6 +133,13 @@ export const projectModals: Record<ProjectModalKey, ProjectModalData> = {
 };
 
 export const archiveItems = [
+  {
+    title: '捏捏宠 MoPet · 跨平台 3D 桌面解压伴侣',
+    sub: 'macOS (M 芯片 / Intel) + Windows · 实时 WebGL2 捏脸、花朵罗盘、360° 眼球跟随与多场景陪伴',
+    status: '免费下载 / 试玩 ↗',
+    href: person.mopet,
+    hot: true,
+  },
   {
     title: 'DSHNotch 跨平台开源桌面工具',
     sub: 'macOS (Swift) + Windows (C#) · 29 天推进 23 个 Release',
