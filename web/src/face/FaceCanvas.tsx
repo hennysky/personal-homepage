@@ -99,15 +99,52 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
       e.start();
       setReady(true);
 
-      // Stream the remaining expressions in background without blocking initial paint.
-      for (const k of keys) {
-        if (k === 'base') continue;
-        load(faces[k].src).then((img) => {
-          if (disposed || !img) return;
-          available.add(k);
-          e.registerImage(k, img);
-        });
+      // Pause WebGL2 loop when hero scrolls out of viewport or tab is backgrounded.
+      let heroVisible = true;
+      const syncEngineLoop = () => {
+        if (disposed) return;
+        if (heroVisible && document.visibilityState === 'visible') {
+          e.start();
+        } else {
+          e.stop();
+        }
+      };
+      if (typeof IntersectionObserver !== 'undefined' && stageRef.current) {
+        const visIo = new IntersectionObserver(
+          (entries) => {
+            heroVisible = entries.some((entry) => entry.isIntersecting);
+            syncEngineLoop();
+          },
+          {threshold: 0.01, rootMargin: '120px 0px 120px 0px'},
+        );
+        visIo.observe(stageRef.current);
+        cleanups.push(() => visIo.disconnect());
       }
+      document.addEventListener('visibilitychange', syncEngineLoop);
+      cleanups.push(() => document.removeEventListener('visibilitychange', syncEngineLoop));
+
+      // Progressively stream remaining 12 expressions in small batches after idle
+      // so initial bandwidth stays dedicated to critical assets.
+      const restKeys = keys.filter((k) => k !== 'base');
+      const loadQueue = async () => {
+        for (let i = 0; i < restKeys.length; i += 2) {
+          if (disposed) return;
+          const batch = restKeys.slice(i, i + 2);
+          await Promise.all(
+            batch.map((k) =>
+              load(faces[k].src).then((img) => {
+                if (disposed || !img) return;
+                available.add(k);
+                e.registerImage(k, img);
+              }),
+            ),
+          );
+        }
+      };
+      const idleTimer = window.setTimeout(() => {
+        if (!disposed) void loadQueue();
+      }, 450);
+      cleanups.push(() => window.clearTimeout(idleTimer));
 
       // --- director -------------------------------------------------------
       let face: FaceKey = 'base';
