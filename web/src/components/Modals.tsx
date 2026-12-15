@@ -1,57 +1,7 @@
-import {useEffect, useState} from 'react';
-import {lakehouseLayers, person, projectModals, type ProjectModalKey} from '../content';
-
-function useModalEffects(open: boolean, onClose: () => void) {
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [open, onClose]);
-}
-
-export function WechatModal({open, onClose}: {open: boolean; onClose: () => void}) {
-  useModalEffects(open, onClose);
-  if (!open) return null;
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="微信联系二维码"
-    >
-      <div
-        className="relative w-full max-w-[340px] rounded-3xl border border-line bg-page p-6 text-center text-ink shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="关闭"
-          className="absolute top-4 right-4 flex size-8 cursor-pointer items-center justify-center rounded-full text-mute transition-colors hover:bg-line hover:text-ink"
-        >
-          ✕
-        </button>
-        <p className="font-display text-[17px] font-bold">扫码加我微信</p>
-        <p className="mt-1 text-[13px] text-mute">
-          {person.fullName} · {person.name}（远程岗位 / 项目合作 / 交流）
-        </p>
-        <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-white p-2">
-          <img src={person.wechatQr} alt="尹启钧微信二维码" className="mx-auto aspect-square w-full rounded-xl object-cover" />
-        </div>
-        <p className="mt-3 font-mono text-[11px] text-mute">河南 · 郑州 · 接受远程 · {person.email}</p>
-      </div>
-    </div>
-  );
-}
+import {useEffect, useId, useState} from 'react';
+import {projectModals, type ProjectModalKey} from '../content';
+import {NativeDialog} from './NativeDialog';
+import {ArrowRightIcon, ArrowUpRightIcon, CloseIcon, ZoomInIcon} from './Icons';
 
 export function ProjectModal({
   modalKey,
@@ -60,189 +10,204 @@ export function ProjectModal({
   modalKey: ProjectModalKey | null;
   onClose: () => void;
 }) {
-  useModalEffects(Boolean(modalKey), onClose);
-  if (!modalKey) return null;
-  const data = projectModals[modalKey];
+  const titleId = useId();
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={data.title}
-    >
-      <div
-        className="relative max-h-[90svh] w-full max-w-[780px] overflow-y-auto rounded-3xl border border-line bg-page p-6 text-ink shadow-2xl md:p-8"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-micro font-medium uppercase text-disc">{data.note}</p>
-            <h3 className="mt-1 font-display text-[20px] font-bold tracking-[-0.02em] md:text-[24px]">{data.title}</h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line text-mute transition-colors hover:bg-line hover:text-ink"
-          >
-            ✕
-          </button>
-        </div>
-
-        <p className="mt-3 text-[15px] leading-relaxed text-mute">{data.desc}</p>
-
-        {data.highlights && data.highlights.length > 0 && (
-          <ul className="mt-4 space-y-2 rounded-2xl border border-line bg-field p-4 text-[13.5px] leading-relaxed text-ink">
-            {data.highlights.map((h) => (
-              <li key={h} className="flex items-start gap-2.5">
-                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-disc" aria-hidden />
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {data.images.length > 0 && (
-          <div className={`mt-5 grid gap-4 ${data.images.length > 1 ? 'md:grid-cols-2' : 'grid-cols-1'}`}>
-            {data.images.map((src) => (
-              <div key={src} className="overflow-hidden rounded-2xl border border-line bg-field p-2">
-                <img src={src} alt={data.title} className="w-full rounded-xl object-contain" />
-              </div>
-            ))}
-          </div>
-        )}
-
-        {data.link && (
-          <div className="mt-5 flex justify-end">
-            <a
-              href={data.link}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full bg-disc px-5 py-2.5 text-ui font-semibold uppercase text-white transition-transform hover:brightness-110 active:scale-95"
-            >
-              {data.linkLabel ?? '打开 GitHub 仓库 ↗'}
-            </a>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function ArchModal({
-  open,
-  initialLayerId = 'L5',
-  onClose,
-}: {
-  open: boolean;
-  initialLayerId?: string;
-  onClose: () => void;
-}) {
-  useModalEffects(open, onClose);
-  const [activeId, setActiveId] = useState<string>(initialLayerId);
+  const data = modalKey ? projectModals[modalKey] : null;
+  const images = data?.images ?? [];
 
   useEffect(() => {
-    if (open) setActiveId(initialLayerId);
-  }, [open, initialLayerId]);
+    setActiveIndex(0);
+    setLightboxOpen(false);
+  }, [modalKey]);
 
-  if (!open) return null;
-  const activeLayer = lakehouseLayers.find((l) => l.id === activeId) ?? lakehouseLayers[0];
+  useEffect(() => {
+    if (!modalKey || images.length <= 1) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        setActiveIndex((i) => (i + 1) % images.length);
+      } else if (e.key === 'ArrowLeft') {
+        setActiveIndex((i) => (i - 1 + images.length) % images.length);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modalKey, images.length]);
+
+  const currentImage = images[activeIndex] ?? images[0];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="湖仓一体 5 层架构图"
-    >
-      <div
-        className="relative max-h-[92svh] w-full max-w-[920px] overflow-y-auto rounded-3xl border border-line bg-page p-6 text-ink shadow-2xl md:p-8"
-        onClick={(e) => e.stopPropagation()}
+    <>
+      <NativeDialog
+        open={Boolean(modalKey)}
+        onClose={onClose}
+        labelledBy={titleId}
+        className="w-[min(840px,calc(100vw-24px))]"
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-micro font-medium uppercase text-disc">LAKEHOUSE ARCHITECTURE · 已脱敏</p>
-            <h3 className="mt-1 font-display text-[20px] font-bold tracking-[-0.02em] md:text-[24px]">
-              湖仓一体 5 层架构图
-            </h3>
-            <p className="mt-1 text-[13.5px] text-mute">
-              零新增服务器成本的数据与 AI 架构 · 点击任意分层查看核心取舍
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭"
-            className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line text-mute transition-colors hover:bg-line hover:text-ink"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          <span className="rounded-full bg-disc px-3 py-1 font-mono text-[11px] font-medium text-white">
-            Parquet ZSTD + DuckDB
-          </span>
-          <span className="rounded-full border border-line bg-field px-3 py-1 font-mono text-[11px] text-ink">
-            756 万行 → 328.4 MB
-          </span>
-          <span className="rounded-full border border-line bg-field px-3 py-1 font-mono text-[11px] text-ink">
-            热查 26–109 ms
-          </span>
-          <span className="rounded-full border border-line bg-field px-3 py-1 font-mono text-[11px] text-ink">
-            老库瘦身 48.92 GB
-          </span>
-        </div>
-
-        <div className="mt-5 space-y-2">
-          {lakehouseLayers.map((layer) => {
-            const isSelected = layer.id === activeId;
-            return (
-              <div key={layer.id}>
-                <button
-                  type="button"
-                  onClick={() => setActiveId(layer.id)}
-                  className={`w-full cursor-pointer rounded-2xl border p-4 text-left transition-all ${
-                    isSelected
-                      ? 'border-disc bg-field shadow-sm ring-1 ring-disc/30'
-                      : 'border-line bg-field/55 hover:border-ink/30'
-                  }`}
+        {data && (
+          <div className="max-h-[90svh] overflow-y-auto rounded-[28px] border border-line-strong bg-page p-6 text-ink shadow-2xl md:p-9">
+            <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
+              <div>
+                <p className="text-[13px] font-semibold text-accent">{data.note}</p>
+                <h1
+                  id={titleId}
+                  className="mt-1.5 font-display text-[22px] leading-tight font-black tracking-[-0.02em] md:text-[28px]"
                 >
-                  <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                    <div className="w-full shrink-0 md:w-[150px]">
-                      <div className="font-mono text-[10px] font-semibold tracking-wider text-disc">{layer.code}</div>
-                      <div className="font-display text-[15px] font-bold">{layer.name}</div>
-                    </div>
-                    <div className="grid flex-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                      {layer.nodes.map((node) => (
-                        <div key={node.title} className="rounded-xl border border-line bg-page/75 px-3 py-2">
-                          <div className="text-[13px] font-semibold">{node.title}</div>
-                          <div className="mt-0.5 text-[11.5px] leading-snug text-mute">{node.desc}</div>
-                        </div>
-                      ))}
-                    </div>
+                  {data.title}
+                </h1>
+              </div>
+              <button
+                type="button"
+                autoFocus
+                onClick={onClose}
+                aria-label="关闭作品详情"
+                className="pressable flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line-strong text-mute hover:border-ink hover:text-ink"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <p className="mt-5 text-[15.5px] leading-[1.75] text-mute">{data.desc}</p>
+
+            {/* Key Stats Strip */}
+            {data.stats && data.stats.length > 0 && (
+              <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {data.stats.map((st) => (
+                  <div key={st.label} className="rounded-xl border border-line bg-field px-4 py-3">
+                    <div className="text-[12.5px] text-mute">{st.label}</div>
+                    <div className="mt-1 font-display text-[18px] font-extrabold text-ink">{st.value}</div>
                   </div>
-                </button>
-                {layer.arrow && (
-                  <div className="py-1 text-center font-mono text-[11px] text-mute">↓ {layer.arrow} ↓</div>
+                ))}
+              </div>
+            )}
+
+            {/* Flipbook / Lightbox Gallery */}
+            {currentImage && (
+              <div className="mt-5">
+                <div className="group relative overflow-hidden rounded-2xl border border-line bg-field p-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setLightboxOpen(true)}
+                    className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-page/50 text-left"
+                    title="点击放大查看细节"
+                  >
+                    <img
+                      src={currentImage.src}
+                      alt={currentImage.caption}
+                      className="max-h-[420px] w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                    />
+                    <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1 font-mono text-[11px] font-medium text-page backdrop-blur-sm">
+                      <ZoomInIcon className="size-3.5" />
+                      <span>放大看细节</span>
+                    </span>
+                  </button>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                    <span className="text-[13.5px] text-mute">{currentImage.caption}</span>
+                    {images.length > 1 && (
+                      <div className="flex items-center gap-2 text-[12.5px]">
+                        <button
+                          type="button"
+                          onClick={() => setActiveIndex((i) => (i - 1 + images.length) % images.length)}
+                          className="pressable cursor-pointer rounded-full border border-line-strong bg-page px-3 py-1 font-medium text-ink hover:border-ink"
+                        >
+                          ← 上一张
+                        </button>
+                        <span className="font-mono tabular-nums text-mute">
+                          {activeIndex + 1} / {images.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setActiveIndex((i) => (i + 1) % images.length)}
+                          className="pressable cursor-pointer rounded-full border border-line-strong bg-page px-3 py-1 font-medium text-ink hover:border-ink"
+                        >
+                          下一张 →
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {images.length > 1 && (
+                  <div className="mt-2.5 flex gap-2 overflow-x-auto pb-1">
+                    {images.map((img, idx) => (
+                      <button
+                        key={img.src}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        className={`pressable h-14 w-24 shrink-0 cursor-pointer overflow-hidden rounded-xl border p-1 transition-colors ${
+                          idx === activeIndex
+                            ? 'border-disc bg-disc/10'
+                            : 'border-line bg-field opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <img src={img.src} alt={img.caption} className="h-full w-full rounded-lg object-cover" />
+                      </button>
+                    ))}
+                  </div>
                 )}
               </div>
-            );
-          })}
-        </div>
+            )}
 
-        <div className="mt-5 rounded-2xl border border-disc/30 bg-disc/8 p-4">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase text-disc">
-            <span>{activeLayer.code}</span>
-            <span>·</span>
-            <span>{activeLayer.name}</span>
+            {data.highlights && data.highlights.length > 0 && (
+              <ul className="mt-6 divide-y divide-line border-y border-line text-[14.5px] leading-[1.7] text-ink">
+                {data.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-3 py-3.5">
+                    <ArrowRightIcon className="mt-1.5 size-3.5 text-accent" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {data.link && (
+              <div className="mt-5 flex justify-end">
+                <a
+                  href={data.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="pressable group inline-flex items-center gap-1.5 rounded-full bg-disc px-5 py-2.5 text-ui font-semibold text-white hover:brightness-110"
+                >
+                  <span>{data.linkLabel ?? '打开 GitHub 仓库'}</span>
+                  <ArrowUpRightIcon className="size-3.5" />
+                </a>
+              </div>
+            )}
           </div>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-ink">{activeLayer.decision}</p>
-        </div>
-      </div>
-    </div>
+        )}
+      </NativeDialog>
+
+      {/* Fullscreen Image Zoom Lightbox */}
+      <NativeDialog
+        open={lightboxOpen && Boolean(currentImage)}
+        onClose={() => setLightboxOpen(false)}
+        ariaLabel={currentImage?.caption ?? '图片放大预览'}
+        className="w-[min(1160px,calc(100vw-24px))]"
+      >
+        {currentImage && (
+          <div className="relative overflow-hidden rounded-2xl border border-line-strong bg-page p-3 shadow-2xl">
+            <div className="mb-2 flex items-center justify-between gap-4 px-2">
+              <span className="text-[13px] font-medium text-mute">{currentImage.caption}</span>
+              <button
+                type="button"
+                autoFocus
+                onClick={() => setLightboxOpen(false)}
+                aria-label="退出放大预览"
+                className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-[11px] font-semibold text-ink hover:border-ink"
+              >
+                <CloseIcon className="size-3" />
+                <span>关闭</span>
+              </button>
+            </div>
+            <img
+              src={currentImage.src}
+              alt={currentImage.caption}
+              className="max-h-[82svh] w-full rounded-xl bg-field object-contain"
+            />
+          </div>
+        )}
+      </NativeDialog>
+    </>
   );
 }

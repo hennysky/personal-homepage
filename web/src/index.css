@@ -1,23 +1,37 @@
 @import 'tailwindcss';
 
-/* Cool fog page, near-black ink; the cobalt disc and mustard marker come from Otis himself. */
+/* Cool fog page, near-black ink; the cobalt disc and mustard marker come from Ethan's IP palette. */
 :root {
   --page: #e8ebf1;
   --ink: #12141b;
   --mute: #12141b99;
   --line: #12141b1f;
+  --line-strong: #12141b38;
   --field: #f6f7fa;
   --disc: #2f4bf0;
+  --accent: #2f4bf0;
   --sun: #f2b31b;
   --warn: #e8412c;
+  --glass-bg: rgb(246 247 250 / 0.88);
+  --glass-border: rgb(18 20 27 / 0.1);
+  --glass-shadow: 0 8px 24px -10px rgb(18 20 27 / 0.14);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   color-scheme: light;
 }
+
 :root[data-theme='dark'] {
   --page: #0e1015;
   --ink: #eef0f5;
   --mute: #eef0f599;
-  --line: #eef0f526;
-  --field: #171a21;
+  --line: #eef0f524;
+  --line-strong: #eef0f540;
+  --field: #161922;
+  --accent: #748fff;
+  --glass-bg: rgb(22 25 34 / 0.88);
+  --glass-border: rgb(238 240 245 / 0.14);
+  --glass-shadow: 0 10px 28px -10px rgb(0 0 0 / 0.45);
   color-scheme: dark;
 }
 
@@ -26,8 +40,10 @@
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-field: var(--field);
   --color-disc: var(--disc);
+  --color-accent: var(--accent);
   --color-sun: var(--sun);
   --color-warn: var(--warn);
 }
@@ -40,7 +56,7 @@
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
   --text-lede: clamp(14px, 1.05vw, 16px);
-  --text-lede--line-height: 1.5;
+  --text-lede--line-height: 1.55;
   --text-lede--letter-spacing: -0.006em;
   --text-ui: 12px;
   --text-ui--line-height: 1;
@@ -57,13 +73,15 @@ body,
 #root {
   min-height: 100%;
 }
+
 html {
   background: var(--page);
   color: var(--ink);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 0.3s;
+  transition: background-color 280ms var(--ease-out), color 280ms var(--ease-out);
 }
+
 body {
   margin: 0;
   overflow-x: hidden;
@@ -82,18 +100,33 @@ body {
 
 /* The marker sits on the lower half of the name, like a highlighter pass. */
 .marker {
-  background: linear-gradient(transparent 52%, var(--sun) 52%, var(--sun) 92%, transparent 92%);
+  background-image: linear-gradient(transparent 52%, var(--sun) 52%, var(--sun) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
   padding-inline: 0.04em;
 }
 
-/* Stage tucks up under the headline so the hair breaks over the type. */
+/* Stage tucks slightly under the headline so the hair breaks over the type without crowding it. */
 .stage {
-  margin-top: calc(var(--mega, 80px) * -0.3);
+  margin-top: calc(var(--mega, 76px) * -0.22);
 }
 @media (min-width: 768px) {
   .stage {
-    margin-top: calc(var(--mega, 160px) * -0.62);
+    margin-top: calc(var(--mega, 124px) * -0.3);
   }
+}
+
+/* Pressable tactile scale (Emil Kowalski design-engineering principle) */
+.pressable {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    filter 180ms ease;
+}
+.pressable:active {
+  transform: scale(0.97);
 }
 
 /* Grab cursor: a ring that shows over the face and tightens while held. */
@@ -110,8 +143,8 @@ body {
   position: absolute;
   border-radius: 999px;
   transition:
-    transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1),
-    opacity 0.18s;
+    transform 180ms var(--ease-spring),
+    opacity 180ms ease;
   opacity: 0;
 }
 .grab-ring::before {
@@ -140,12 +173,374 @@ body {
 
 .hint {
   transition:
-    opacity 0.4s,
-    transform 0.4s;
+    opacity 360ms var(--ease-out),
+    transform 360ms var(--ease-out);
+}
+
+/* Lightweight frosted floating capsule (kept at <=8px blur so vertical scroll stays 120fps) */
+.liquid-capsule {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Hero entrance choreography (opt-in under no-preference) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-lead {
+    animation: heroRise 460ms var(--ease-out) both;
+  }
+  .hero-marker-sweep {
+    animation: markerSweep 560ms var(--ease-out) 140ms both;
+  }
+  .hero-support-left {
+    animation: heroRise 440ms var(--ease-out) 110ms both;
+  }
+  .hero-support-right {
+    animation: heroRise 440ms var(--ease-out) 160ms both;
+  }
+  .hero-press {
+    animation: heroFade 420ms var(--ease-out) 220ms both;
+  }
+}
+
+@keyframes heroRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes heroFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes markerSweep {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+/* Sections stay 100% visible immediately on fast scroll or mobile anchor jumps (never blank opacity: 0) */
+.reveal {
+  opacity: 1;
+}
+
+/* Subtle SVG data-flow dash animation for Lakehouse diagram */
+@media (prefers-reduced-motion: no-preference) {
+  .flow-dash {
+    stroke-dasharray: 5 6;
+    animation: flowDash 1.4s linear infinite;
+  }
+}
+
+@keyframes flowDash {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Crisp editorial accent border for featured engagement card (zero continuous main-thread repaint) */
+.beam-card {
+  position: relative;
+  isolation: isolate;
+  box-shadow:
+    inset 0 2px 0 0 var(--disc),
+    0 18px 40px -24px rgb(47 75 240 / 0.28);
+}
+
+/* Compositor-only film scene animations for Section 01 */
+@keyframes filmSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes filmScaleX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes filmParticleIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(-44px, var(--py, 0px), 0) scale(1);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.15;
+    transform: translate3d(68px, 0px, 0) scale(0.5);
+  }
+}
+
+@keyframes filmTimelineRun {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.film-enter {
+  animation: filmSlideUp 360ms var(--ease-out) both;
+}
+
+.film-bar-fill {
+  transform-origin: left center;
+  animation: filmScaleX 900ms var(--ease-out) var(--bar-delay, 80ms) both;
+}
+
+.film-bar-slow {
+  transform-origin: left center;
+  animation: filmScaleX 3200ms linear 100ms both;
+}
+
+.film-particle {
+  animation: filmParticleIn 1.6s var(--ease-out) var(--p-delay, 0ms) infinite;
+}
+
+.film-progress-run {
+  transform-origin: left center;
+  animation: filmTimelineRun 4500ms linear both;
+}
+
+.film-progress-paused {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .film-enter,
+  .film-bar-fill,
+  .film-bar-slow,
+  .film-particle {
+    animation: none;
+  }
+}
+
+/* Native <dialog> top-layer modal styling (guaranteed solid opacity: 1 on all mobile & desktop engines) */
+@keyframes dialogIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+dialog.site-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100svh - 24px);
+  overflow: visible;
+}
+
+dialog.site-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.site-dialog[open] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.site-dialog[open] {
+    animation: dialogIn 180ms var(--ease-out) both;
+  }
+}
+
+dialog.site-dialog::backdrop {
+  background-color: rgb(8 10 16 / 0.74);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.site-dialog[open]::backdrop {
+    animation: backdropIn 180ms var(--ease-out) both;
+  }
+}
+
+/* Mini holographic trigger card in the hero */
+.holo-mini-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.holo-mini-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    transparent 12%,
+    rgb(47 75 240 / 0.14) 36%,
+    rgb(242 179 27 / 0.16) 52%,
+    rgb(125 211 252 / 0.14) 68%,
+    transparent 88%
+  );
+  opacity: 0.65;
+  transition: opacity 220ms ease, transform 420ms var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .holo-mini-card:hover::before {
+    opacity: 1;
+    transform: translateX(6%);
+  }
+}
+
+/* 3D Holographic Business Card (Holo Card Studio inspired) */
+.holo-scene {
+  perspective: 1100px;
+}
+
+.holo-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 520ms var(--ease-out);
+  will-change: transform;
+}
+
+.holo-card[data-tilting='1'] {
+  transition: transform 90ms linear;
+}
+
+.holo-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.holo-back {
+  transform: rotateY(180deg);
+}
+
+.holo-foil {
+  background:
+    radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgb(255 255 255 / 0.36) 0%,
+      rgb(47 75 240 / 0.22) 28%,
+      rgb(242 179 27 / 0.18) 54%,
+      transparent 76%
+    ),
+    repeating-linear-gradient(
+      115deg,
+      rgb(47 75 240 / 0.14) 0%,
+      rgb(242 179 27 / 0.14) 14%,
+      rgb(125 211 252 / 0.14) 28%,
+      rgb(244 114 182 / 0.12) 42%,
+      rgb(47 75 240 / 0.14) 56%
+    );
+  mix-blend-mode: color-dodge;
+  opacity: var(--foil-opacity, 0.35);
+  transition: opacity 220ms ease;
+}
+
+/* Animated icon micro-motions (Kubai Icons inspired) */
+@media (hover: hover) and (pointer: fine) {
+  .icon-arrow-ne {
+    transition: transform 180ms var(--ease-out);
+  }
+  .group:hover .icon-arrow-ne,
+  button:hover > .icon-arrow-ne,
+  a:hover > .icon-arrow-ne {
+    transform: translate(2px, -2px);
+  }
+
+  .icon-arrow-e {
+    transition: transform 180ms var(--ease-out);
+  }
+  .group:hover .icon-arrow-e,
+  button:hover > .icon-arrow-e,
+  a:hover > .icon-arrow-e {
+    transform: translateX(3px);
+  }
+
+  .icon-arrow-s {
+    transition: transform 180ms var(--ease-out);
+  }
+  .group:hover .icon-arrow-s,
+  button:hover > .icon-arrow-s,
+  a:hover > .icon-arrow-s {
+    transform: translateY(2px);
+  }
+}
+
+.live-dot {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 1.5px solid currentColor;
+    opacity: 0;
+    animation: livePulse 2.6s var(--ease-out) infinite;
+  }
+}
+
+@keyframes livePulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
 }
 
 a:focus-visible,
-button:focus-visible {
+button:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--disc);
   outline-offset: 2px;
 }
@@ -154,9 +549,14 @@ button:focus-visible {
   html {
     scroll-behavior: auto;
   }
+  dialog.site-dialog,
+  dialog.site-dialog::backdrop {
+    transition-duration: 100ms;
+  }
   .grab-ring::before,
   .grab-ring::after,
-  .hint {
+  .hint,
+  .reveal {
     transition: none;
   }
 }

@@ -22,7 +22,11 @@ export function useFitHeadline<T extends HTMLElement>() {
         const styles = getComputedStyle(parent);
         const available = parent.clientWidth - parseFloat(styles.paddingLeft) - parseFloat(styles.paddingRight);
         const natural = el.offsetWidth;
-        if (natural > 0) el.style.fontSize = `${(PROBE * available) / natural}px`;
+        if (natural > 0) {
+          const targetWidth = Math.min(available * 0.76, 1080);
+          const fitted = Math.min(Math.max((PROBE * targetWidth) / natural, 64), 136);
+          el.style.fontSize = `${fitted}px`;
+        }
       } else {
         el.style.fontSize = '';
       }
@@ -64,4 +68,142 @@ export function useTheme() {
   }, [dark]);
 
   return [dark, () => setDark((d) => !d)] as const;
+}
+
+/** Tracks whether a sentinel element has scrolled past the top of the viewport (zero scroll-listener reflow). */
+export function useScrolledPast(thresholdPx: number) {
+  const [past, setPast] = useState(false);
+
+  useEffect(() => {
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const next = window.scrollY > thresholdPx;
+      setPast((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener('scroll', onScroll, {passive: true});
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [thresholdPx]);
+
+  return past;
+}
+
+/** One-shot IntersectionObserver hook (zero scroll listeners, zero synchronous layout reflows). */
+export function useInViewOnce<T extends HTMLElement>(rootMargin = '120px 0px 120px 0px') {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || visible) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting || e.boundingClientRect.top < window.innerHeight)) {
+          setVisible(true);
+          io.disconnect();
+        }
+      },
+      {threshold: 0.01, rootMargin},
+    );
+    io.observe(el);
+
+    return () => io.disconnect();
+  }, [visible, rootMargin]);
+
+  return [ref, visible] as const;
+}
+
+/** Detects prefers-reduced-motion reactively. */
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)').matches : false,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return reduced;
+}
+
+/**
+ * Smoothly counts from 0 to target when active becomes true.
+ * Immediately returns target when prefers-reduced-motion is set.
+ */
+export function useCountUp(target: number, active: boolean, durationMs = 750) {
+  const reduced = useReducedMotion();
+  const [value, setValue] = useState(() => (reduced ? target : 0));
+
+  useEffect(() => {
+    if (!active) return;
+    if (reduced) {
+      setValue(target);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / durationMs);
+      // easeOutExpo
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      setValue(target * eased);
+      if (t < 1) {
+        raf = window.requestAnimationFrame(tick);
+      } else {
+        setValue(target);
+      }
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [target, active, durationMs, reduced]);
+
+  return value;
+}
+
+/**
+ * Tracks active section ID for floating navigation highlight.
+ */
+export function useActiveSection(ids: readonly string[]) {
+  const [active, setActive] = useState<string>('');
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!elements.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      {rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.5]},
+    );
+
+    elements.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ids]);
+
+  return active;
 }
