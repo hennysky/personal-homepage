@@ -28,7 +28,7 @@ export const navLinks = [
 
 export const bio = [
   'AI 带来技术平权，我做认知平权。',
-  '尹启钧（Ethan），7 年产品经理，土木转行。不手写代码，但过去一年用 AI 协作把 31 个模块的经营系统和数据分析底座跑上了线上。',
+  '我是尹启钧，从土木转行做产品。过去一年，我用 AI 协作上线了 31 个模块的经营系统。',
 ];
 
 /** Shipped projects & work — set as wordmarks in different faces, like a press strip. */
@@ -87,7 +87,7 @@ export const campaignMetrics: CampaignMetric[] = [
     suffix: '%',
     accent: false,
     tag: '导数提速',
-    note: '不用每天早上等 4 小时，业务看板打开几乎秒出（不到 0.1 秒）。',
+    note: '不用每天早上等 4 小时，业务看板查询耗时 26–109 毫秒。',
   },
   {
     id: 'finance-audit',
@@ -378,7 +378,7 @@ export const lakehouseLayers: LakehouseLayer[] = [
     nodes: [
       {title: '原始底稿区', desc: '各平台拉回来的原汁原味数据，留着当凭证'},
       {title: '压缩明细区', desc: '756 万行明细压成 328.4 MB，省下 48.92 GB'},
-      {title: '秒查汇总区', desc: '常用报表提前整理好，打开不到 0.1 秒出结果'},
+      {title: '秒查汇总区', desc: '常用报表提前整理好，查询只需 26–109 毫秒'},
     ],
     decision: '设计初衷：不花冤枉钱买昂贵的云数仓，就在现有单台服务器上换了更轻巧的存法和查询引擎，零新增硬件成本实现秒开报表。',
   },
@@ -402,7 +402,7 @@ export const lakehouseScenarios: LakehouseScenario[] = [
     focusLayer: 'L5',
     activeLayers: ['L1', 'L2', 'L3', 'L5'],
     legacyLatency: '等 3～6 秒，人多就转圈卡死',
-    lakehouseLatency: '不到 0.1 秒秒开（26–109 毫秒）',
+    lakehouseLatency: '26–109 毫秒',
     plainFlow: '打开网页 → 确认老板权限 → 走统一口径开关 → 直接读取提前压好的汇总表，刷一下就出数。',
     resultNote: '756 万行历史明细压成 328.4 MB 后，不用反复翻旧数据库，单台服务器轻松扛住全公司查数。',
   },

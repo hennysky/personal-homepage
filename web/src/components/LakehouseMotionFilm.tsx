@@ -1,8 +1,8 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {useReducedMotion} from '../hooks';
 import {ArrowUpRightIcon} from './Icons';
 
-const CHAPTER_MS = 4500;
+const CHAPTER_MS = 6500;
 
 const CHAPTERS = [
   {id: 0, code: '01', title: '老库快撑爆（94%）', tag: '问题出在哪'},
@@ -30,41 +30,61 @@ const SHOPS = Array.from({length: 85}, (_, i) => i);
  */
 export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
   const reduced = useReducedMotion();
-  const [scene, setScene] = useState(0);
+  const [selected, setScene] = useState(0);
+  const [preview, setPreview] = useState<number | null>(null);
+  const scene = preview ?? selected;
   const [playing, setPlaying] = useState(() => !reduced);
-  const [runKey, setRunKey] = useState(0);
+  const player = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  const [foreground, setForeground] = useState(!document.hidden);
+  const running = playing && inView && foreground && preview === null;
 
   useEffect(() => {
     if (reduced) setPlaying(false);
   }, [reduced]);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = window.setTimeout(() => {
-      setScene((prev) => (prev + 1) % CHAPTERS.length);
-      setRunKey((k) => k + 1);
-    }, CHAPTER_MS);
-    return () => window.clearTimeout(timer);
-  }, [playing, scene, runKey]);
+    const observer = new IntersectionObserver(([entry]) => {
+      setInView(entry.intersectionRatio >= 0.4);
+    }, {threshold: 0.4});
+    observer.observe(player.current!);
+    const sync = () => setForeground(!document.hidden);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, []);
 
-  const handleSelectScene = (idx: number) => {
-    setScene(idx);
-    setRunKey((k) => k + 1);
-  };
+  function selectScene(index: number) {
+    setPlaying(false);
+    setScene(index);
+    clearPreview();
+  }
 
-  const handleTogglePlay = () => {
-    setPlaying((p) => {
-      if (!p) setRunKey((k) => k + 1);
-      return !p;
-    });
-  };
+  function scrub(event: React.PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const strip = event.currentTarget;
+    const first = strip.querySelector('button')!.getBoundingClientRect();
+    const inset = first.left - rect.left;
+    const ratio = Math.max(0, Math.min(1, (event.clientX - first.left) / (rect.width - 2 * inset)));
+    const next = Math.min(CHAPTERS.length - 1, Math.floor(ratio * CHAPTERS.length));
+    // Move the playhead without rerendering all four chapters on every pointer sample.
+    strip.style.setProperty('--playhead', (inset + ratio * (rect.width - 2 * inset)) + 'px');
+    if (event.type === 'pointerup') selectScene(next);
+    else setPreview(next);
+  }
+
+  function clearPreview() {
+    setPreview(null);
+  }
 
   const current = CHAPTERS[scene];
 
   return (
-    <div className="overflow-hidden rounded-[26px] border border-line-strong bg-[#0c101b] text-white shadow-xl">
+    <div ref={player} data-running={running} className="story-player overflow-hidden rounded-[26px] bg-[#0c101b] text-white">
       {/* Main Interactive Stage */}
-      <div className="relative flex min-h-[340px] flex-col justify-between overflow-hidden px-5 py-5 sm:min-h-[370px] sm:px-8 sm:py-7 md:min-h-[400px]">
+      <div className="story-stage relative flex min-h-[340px] flex-col justify-between overflow-hidden px-5 py-5 sm:min-h-[370px] sm:px-8 sm:py-7 md:min-h-[400px]">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -92,16 +112,16 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
           <span className="font-mono text-white/65">
             第 {scene + 1} 步 / 共 4 步 · {current.tag}
           </span>
-          <span className="font-mono text-sun">{playing ? '自动演示中' : '已暂停'}</span>
+          <span className="font-mono text-sun">{preview !== null ? '预览中' : running ? '自动演示中' : playing ? '等待播放' : '已暂停'}</span>
         </div>
 
-        {/* Active Scene Body */}
-        <div key={`${scene}-${runKey}`} className="film-enter relative z-10 my-5 flex-1">
-          {scene === 0 && (
+        {/* Overlap all chapters in a single grid cell so the tallest sets the track height. */}
+        <div className="story-grid relative z-10 my-5 grid flex-1">
+          <div className="story-scene" aria-hidden={scene !== 0} data-selected={selected === 0}>
             <div className="space-y-5">
               <div>
                 <h3 className="font-display text-[23px] leading-tight font-black tracking-[-0.025em] sm:text-[32px]">
-                  老数据库快撑爆，每天导数卡 4 小时
+                  每天导数要等 4 小时
                 </h3>
                 <p className="mt-1.5 text-[13.5px] text-white/75 sm:text-[15px]">
                   多平台数据全挤在一张旧表里，硬盘冲到 94% 红线，每天要反复重跑 6 遍，动不动就超时报错。
@@ -125,14 +145,14 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
                   每天同步数据反复重跑 6 轮，一共耗掉 241 分钟：
                 </div>
                 <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-                  {['第 1 轮 订单', '第 2 轮 广告', '第 3 轮 结算', '第 4 轮 库存', '第 5 轮 超时重试', '第 6 轮 卡死报错'].map(
+                  {['第 1 轮 订单', '第 2 轮 广告', '第 3 轮 结算', '第 4 轮 库存', '第 5 轮 重试', '第 6 轮 报错'].map(
                     (label, idx) => (
                       <div
                         key={label}
-                        className={`film-enter rounded-lg border px-2.5 py-2 text-[11.5px] font-medium ${
+                        className={`film-enter rounded-lg px-2.5 py-2 text-[11.5px] font-medium ${
                           idx >= 4
-                            ? 'border-[#e8412c]/70 bg-[#e8412c]/20 text-[#ff8b7d]'
-                            : 'border-white/15 bg-white/6 text-white/80'
+                            ? 'bg-[#e8412c]/20 text-[#ff8b7d]'
+                            : 'bg-white/6 text-white/80'
                         }`}
                         style={{animationDelay: `${100 + idx * 65}ms`}}
                       >
@@ -143,28 +163,28 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
                 </div>
               </div>
             </div>
-          )}
+          </div>
 
-          {scene === 1 && (
+          <div className="story-scene" aria-hidden={scene !== 1} data-selected={selected === 1}>
             <div className="space-y-5">
               <div>
                 <h3 className="font-display text-[23px] leading-tight font-black tracking-[-0.025em] sm:text-[32px]">
-                  不花钱加机器，把数据压小几十倍
+                  不用加机器，先压缩历史数据
                 </h3>
                 <p className="mt-1.5 text-[13.5px] text-white/75 sm:text-[15px]">
                   换掉笨重的老存法，把 756 万行历史明细整理压缩，体积直接缩到 328.4 MB，老库立刻松了口气。
                 </p>
               </div>
 
-              <div className="grid items-center gap-4 md:grid-cols-[1fr_auto_240px]">
-                <div className="relative flex h-[126px] items-center justify-between overflow-hidden rounded-2xl border border-white/12 bg-white/4 px-5">
+              <div className="storage-pair grid items-center gap-4 md:grid-cols-[1fr_auto_240px]">
+                <div className="relative flex h-[112px] sm:h-[126px] items-center justify-between overflow-hidden rounded-2xl border border-white/12 bg-white/4 px-3 sm:px-5">
                   <div className="z-10 space-y-1">
                     <div className="text-[11.5px] text-white/60">改之前 · 老数据库</div>
                     <div className="font-display text-[24px] font-black text-white/90">68.5 GB</div>
                     <div className="text-[11.5px] text-white/60">756 万行历史明细</div>
                   </div>
 
-                  <div className="relative flex h-full w-32 items-center justify-center" aria-hidden>
+                  <div className="relative flex h-full min-w-0 flex-1 items-center justify-center overflow-hidden" aria-hidden>
                     {PARTICLES.map((pt, i) => (
                       <span
                         key={i}
@@ -179,7 +199,7 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
                     ))}
                   </div>
 
-                  <div className="z-10 rounded-lg border border-disc/50 bg-disc/20 px-2.5 py-1 text-[11.5px] font-semibold text-[#b3c2ff]">
+                  <div className="z-10 shrink-0 rounded-lg border border-disc/50 bg-disc/20 px-2.5 py-1 text-[11.5px] font-semibold text-[#b3c2ff]">
                     重新归档压缩 →
                   </div>
                 </div>
@@ -199,13 +219,13 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
                 </div>
               </div>
             </div>
-          )}
+          </div>
 
-          {scene === 2 && (
+          <div className="story-scene" aria-hidden={scene !== 2} data-selected={selected === 2}>
             <div className="space-y-5">
               <div>
                 <h3 className="font-display text-[23px] leading-tight font-black tracking-[-0.025em] sm:text-[32px]">
-                  31 个业务页面无缝提速，打开几乎秒出
+                  31 个页面不停机切换
                 </h3>
                 <p className="mt-1.5 text-[13.5px] text-white/75 sm:text-[15px]">
                   同事照常上班、系统零停机切换；每天导数从 4 小时压到 16 分钟，查全店报表不用再转圈等。
@@ -215,8 +235,8 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[12px] text-white/65">
-                    <span>改之前 · 打开一次经营报表</span>
-                    <span>要等 3～6 秒，人多就卡住</span>
+                    <span>改之前 · 打开报表</span>
+                    <span>3～6 秒，高峰期卡顿</span>
                   </div>
                   <div className="h-7 overflow-hidden rounded-lg bg-white/8">
                     <div className="film-bar-slow h-full w-[62%] rounded-lg bg-white/30" />
@@ -225,28 +245,28 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
 
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[12px]">
-                    <span className="font-bold text-[#b3c2ff]">改之后 · 同样查全店数据</span>
-                    <span className="font-bold text-sun">不到 0.1 秒出结果 ✓</span>
+                    <span className="font-bold text-[#b3c2ff]">改之后 · 同一张报表</span>
+                    <span className="font-bold text-sun">26–109 毫秒 ✓</span>
                   </div>
                   <div className="h-9 overflow-hidden rounded-xl bg-disc/15 p-1">
                     <div
                       className="film-bar-fill flex h-full w-full items-center justify-between rounded-lg bg-gradient-to-r from-[#2f4bf0] to-[#f2b31b] px-3.5 text-[12px] font-bold text-[#0e1015]"
                       style={{'--bar-delay': '60ms'} as React.CSSProperties}
                     >
-                      <span>打开秒出（26–109 毫秒）</span>
-                      <span>每天导数省时 93.4%（4 小时 → 16 分钟）</span>
+                      <span className="text-white">导数耗时</span>
+                      <span>4 小时 → 16 分钟</span>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
-          )}
+          </div>
 
-          {scene === 3 && (
+          <div className="story-scene" aria-hidden={scene !== 3} data-selected={selected === 3}>
             <div className="space-y-5">
               <div>
                 <h3 className="font-display text-[23px] leading-tight font-black tracking-[-0.025em] sm:text-[32px]">
-                  三本财务账逐笔对平，85 家店零误差
+                  85 家店，三本账逐笔对平
                 </h3>
                 <p className="mt-1.5 text-[13.5px] text-white/75 sm:text-[15px]">
                   按真实业务日核对订单、结算和发货三本账，30 / 30 / 25 家店铺全部对平，揪出旧系统少算的钱。
@@ -282,7 +302,7 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
                 </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
 
         {/* Bottom Control Bar */}
@@ -290,55 +310,57 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={handleTogglePlay}
-              className="pressable inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-white/8 px-3.5 text-[12px] font-semibold text-white hover:bg-white/15"
+              onClick={() => setPlaying(p => !p)}
+              className="pressable inline-flex h-9 w-24 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/8 text-[12px] font-semibold text-white hover:bg-white/15"
             >
               <span>{playing ? '❚❚ 暂停' : '▶ 继续播放'}</span>
             </button>
             <button
               type="button"
               onClick={onOpenArch}
-              className="pressable group inline-flex h-8 cursor-pointer items-center gap-1 rounded-full bg-disc px-3.5 text-[12px] font-semibold text-white hover:brightness-110"
+              className="pressable group inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-disc px-3.5 text-[12px] font-semibold text-white hover:brightness-110"
             >
               <span>看 5 层怎么搭的</span>
               <ArrowUpRightIcon className="size-3" />
             </button>
           </div>
-          <span className="text-[11.5px] text-white/55">点击下面 4 步可随时切换</span>
+          <span className="hidden min-[360px]:block text-[11.5px] text-white/65">点击或拖动切换章节</span>
         </div>
       </div>
 
       {/* Chapter Progress Bar */}
       <div className="h-1 w-full bg-white/10">
         <div
-          key={`bar-${scene}-${runKey}`}
-          className={`film-progress-run h-full w-full bg-gradient-to-r from-[#2f4bf0] to-[#f2b31b] ${
-            playing ? '' : 'film-progress-paused'
-          }`}
+          key={selected}
+          className="film-progress-run h-full w-full bg-gradient-to-r from-[#2f4bf0] to-[#f2b31b]"
+          style={{animationDuration: CHAPTER_MS + 'ms'}}
+          onAnimationEnd={() => setScene(prev => (prev + 1) % CHAPTERS.length)}
         />
       </div>
 
-      {/* 4 Interactive Step Tabs */}
-      <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-[#101524] md:grid-cols-4">
-        {CHAPTERS.map((ch) => {
-          const active = ch.id === scene;
-          return (
-            <button
-              key={ch.id}
-              type="button"
-              onClick={() => handleSelectScene(ch.id)}
-              className={`cursor-pointer px-3.5 py-3 text-left transition-colors ${
-                active ? 'bg-white/10 text-white' : 'text-white/55 hover:bg-white/5 hover:text-white/85'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-[10.5px]">
-                <span className={active ? 'font-bold text-sun' : ''}>第 {ch.id + 1} 步</span>
-                {active && <span className="size-1.5 rounded-full bg-sun" aria-hidden />}
-              </div>
-              <div className="mt-0.5 truncate text-[12.5px] font-semibold">{ch.title}</div>
-            </button>
-          );
-        })}
+      <div className="film-strip" role="group" aria-label="章节预览，可点击或拖动切换"
+        onPointerDown={e => {
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          scrub(e);
+        }}
+        onPointerMove={e => { if (e.pointerType === 'mouse' || e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e); }}
+        onPointerUp={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e); }}
+        onPointerCancel={clearPreview}
+        onPointerLeave={clearPreview}
+        onLostPointerCapture={clearPreview}>
+        {CHAPTERS.map(ch => (
+          <button key={ch.id} aria-pressed={scene === ch.id} aria-label={ch.title}
+            onClick={e => { if (e.detail === 0) selectScene(ch.id); }}>
+            <img src={'/chapter-' + (ch.id + 1) + '.jpg'} alt="" draggable={false} />
+            <span><span className="hidden sm:inline">{ch.code} · </span>{ch.tag}</span>
+          </button>
+        ))}
+        {preview !== null && <span className="film-needle" aria-hidden />}
+        {preview !== null && <div className="film-float" aria-hidden>
+          <img src={'/chapter-' + (scene + 1) + '.jpg'} alt="" />
+          {current.title}
+        </div>}
       </div>
     </div>
   );

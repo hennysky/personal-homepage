@@ -62,7 +62,7 @@ export function ArchModal({
           <button
             type="button"
             autoFocus
-            onClick={onClose}
+            onClick={event => event.currentTarget.closest('dialog')?.close()}
             aria-label="关闭架构图弹窗"
             className="pressable flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line-strong text-mute hover:border-ink hover:text-ink"
           >
