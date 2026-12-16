@@ -398,7 +398,7 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
             <button
               type="button"
               autoFocus
-              onClick={onClose}
+              onClick={event => event.currentTarget.closest('dialog')?.close()}
               aria-label="关闭名片弹窗"
               className="pressable flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-white backdrop-blur-md hover:bg-black/85"
             >

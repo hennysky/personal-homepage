@@ -1,4 +1,4 @@
-import {Suspense, lazy, useCallback, useRef, useState} from 'react';
+import {Suspense, lazy, useEffect, useCallback, useRef, useState} from 'react';
 import {
   bio,
   faces,
@@ -26,12 +26,17 @@ import {
   FlipIcon,
   GitHubIcon,
   MailIcon,
-  SunMoonIcon,
   WeChatIcon,
   XLogoIcon,
 } from './components/Icons';
 
 const DISC = '#2f4bf0';
+const chapterFaces: Record<string, string> = {
+  work: faces.l_right.src,
+  projects: faces.x_tongue.src,
+  track: faces.l_left.src,
+  collab: faces.base.src,
+};
 const SECTION_IDS = ['work', 'projects', 'track', 'collab'] as const;
 
 function Header({
@@ -56,7 +61,7 @@ function Header({
   };
 
   return (
-    <header className="relative z-40 flex items-center justify-between gap-4 px-[clamp(16px,2.4vw,36px)] pt-[clamp(14px,2.4vh,24px)]">
+    <header className="relative z-40 flex items-center justify-between gap-1 sm:gap-4 px-[clamp(16px,2.4vw,36px)] pt-[clamp(14px,2.4vh,24px)]">
       <a
         href="#"
         className="group flex items-center gap-2.5 font-display text-[15px] font-bold tracking-[-0.015em]"
@@ -155,32 +160,20 @@ function Header({
           )}
         </button>
 
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-pressed={dark}
-          aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-          title={dark ? '切换到浅色模式' : '切换到深色模式'}
-          className="pressable ml-1 flex h-8 w-13 cursor-pointer items-center rounded-full bg-sun p-1 text-page"
-        >
-          <span
-            className={`flex size-6 items-center justify-center rounded-full bg-ink text-page transition-transform duration-300 ${
-              dark ? 'translate-x-5' : ''
-            }`}
-            style={{transitionTimingFunction: 'var(--ease-out)'}}
-          >
-            <SunMoonIcon dark={dark} className="size-3.5" />
-          </span>
-        </button>
+        <SkySwitch dark={dark} toggle={onToggle} />
       </nav>
     </header>
   );
 }
 
-/**
- * Floating Liquid Glass capsule that appears only after scrolling past the hero.
- * Gives instant access to sections, dark mode, and the 3D contact card without scrolling back up.
- */
+function SkySwitch({dark, toggle}: {dark: boolean; toggle: () => void}) {
+  return (
+    <button className="sky-switch" aria-pressed={dark} aria-label="深色模式" onClick={toggle}>
+      <span />
+    </button>
+  );
+}
+
 function FloatingCapsuleNav({
   visible,
   activeSection,
@@ -194,77 +187,60 @@ function FloatingCapsuleNav({
   onToggle: () => void;
   onOpenWechat: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const current = navLinks.find(link => link.sectionId === activeSection);
+  const label = open ? '导航' : current?.label ?? '菜单';
+  const portrait = open ? faces.x_smug.src : chapterFaces[activeSection] ?? (dark ? faces.x_sleepy.src : faces.base.src);
+  const closeMenu = () => {
+    setOpen(false);
+    trigger.current?.focus({preventScroll: true});
+  };
+  useEffect(() => {
+    if (!visible) setOpen(false);
+  }, [visible]);
+
   return (
-    <div
-      aria-hidden={!visible}
-      className={`pointer-events-none fixed inset-x-0 top-4 z-40 flex justify-center px-4 transition-[transform,opacity] duration-250 ${
-        visible ? 'translate-y-0 opacity-100' : '-translate-y-3 opacity-0'
-      }`}
-      style={{transitionTimingFunction: 'var(--ease-out)'}}
-    >
-      <nav
-        aria-label="悬浮快捷导航"
-        className={`liquid-capsule flex items-center gap-1 rounded-full px-2 py-1.5 ${
-          visible ? 'pointer-events-auto' : 'pointer-events-none'
-        }`}
-      >
-        <a
-          href="#"
-          tabIndex={visible ? 0 : -1}
-          title="回到首屏捏脸"
-          className="pressable flex size-7 items-center justify-center overflow-hidden rounded-full bg-disc"
-        >
-          <img
-            src={faces.base.src}
-            alt="回到顶部"
-            className="h-full w-full scale-125 object-cover object-top"
-          />
-        </a>
-
-        <div className="flex items-center gap-0.5 px-1">
-          {navLinks
-            .filter((l) => !l.external)
-            .map((l) => {
-              const isActive = l.sectionId === activeSection;
-              return (
-                <a
-                  key={l.href}
-                  href={l.href}
-                  tabIndex={visible ? 0 : -1}
-                  className={`pressable rounded-full px-2.5 py-1 text-[12px] font-semibold transition-colors ${
-                    isActive
-                      ? 'bg-ink text-page'
-                      : 'text-mute hover:bg-line hover:text-ink'
-                  }`}
-                >
-                  {l.label}
-                </a>
-              );
-            })}
+    <div inert={!visible} className="fixed inset-x-0 top-4 z-40 pointer-events-none"
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          closeMenu();
+        }
+      }}>
+      <div className="depth" data-open={open} onClick={closeMenu} />
+      <nav aria-label="悬浮快捷导航" data-open={open} data-visible={visible}
+        className="liquid-capsule capsule"
+        onBlur={event => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+        }}>
+        <div className="capsule-row flex items-center gap-2 px-2">
+          <a href="#" onClick={() => setOpen(false)}>
+            <span className="capsule-face" role="img" aria-label="回到顶部">
+              <img key={portrait} src={portrait} alt="" />
+            </span>
+          </a>
+          <button ref={trigger} className="flex h-11 flex-1 items-center justify-between gap-3 px-2 text-sm font-semibold cursor-pointer"
+            aria-controls="quick-links" aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span className="w-[3em] overflow-hidden"><span className="capsule-label block" key={label}>{label}</span></span>
+            <span className="menu-lines" aria-hidden />
+          </button>
+          <SkySwitch dark={dark} toggle={onToggle} />
         </div>
-
-        <span className="h-4 w-px bg-line" aria-hidden />
-
-        <button
-          type="button"
-          tabIndex={visible ? 0 : -1}
-          onClick={onOpenWechat}
-          className="pressable inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-disc px-3 text-[11.5px] font-semibold text-white hover:brightness-110"
-        >
-          <WeChatIcon className="size-3.5" />
-          <span className="hidden sm:inline">名片</span>
-        </button>
-
-        <button
-          type="button"
-          tabIndex={visible ? 0 : -1}
-          onClick={onToggle}
-          aria-pressed={dark}
-          aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-          className="pressable flex size-7 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-line"
-        >
-          <SunMoonIcon dark={dark} className="size-3.5" />
-        </button>
+        <div id="quick-links" inert={!open} onClick={() => setOpen(false)}>
+          {navLinks.map((link, i) => (
+            <a key={link.href} href={link.href} target={link.external ? '_blank' : undefined}
+              rel="noopener noreferrer" aria-current={link === current ? 'location' : undefined}
+              style={{transitionDelay: open ? 65 + i * 28 + 'ms' : '0ms'}}>
+              {link.label}<span>{link.external ? '↗' : link === current ? '●' : link.sectionId && '0' + (i + 1)}</span>
+            </a>
+          ))}
+          <a href={person.resume} download={person.resumeFilename}>下载简历<span>↓</span></a>
+          <button onClick={() => {
+            // The menu item becomes inert on close. Give the dialog a stable return target.
+            closeMenu();
+            onOpenWechat();
+          }}>微信名片<WeChatIcon className="size-4" /></button>
+        </div>
       </nav>
     </div>
   );
@@ -280,7 +256,7 @@ function HeroActions({
   const [cardTilt, setCardTilt] = useState({rx: 0, ry: 0, mx: 50, my: 50, on: false});
 
   return (
-    <div className="w-full max-w-[380px] space-y-2.5">
+    <div className="hero-actions w-full max-w-[380px] space-y-2.5">
       {/* First-screen Interactive 3D Layered Holographic WeChat Card Entry */}
       <div className="holo-scene">
         <button
@@ -335,17 +311,17 @@ function HeroActions({
                 <span className="font-display text-[14.5px] font-bold tracking-[-0.01em] text-white">
                   个人名片
                 </span>
-                <span className="rounded-full border border-sun/50 bg-sun/15 px-1.5 py-0.5 font-mono text-[9.5px] font-semibold text-sun">
+                <span className="card-tag rounded-full border border-sun/50 bg-sun/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sun">
                   微信直连
                 </span>
               </div>
               <div className="mt-0.5 text-[11.5px] text-white/75">
-                点开晃一晃，翻背面扫微信
+                翻面查看微信二维码
               </div>
             </div>
           </div>
           <span
-            className="relative z-20 inline-flex shrink-0 items-center gap-1 rounded-full bg-sun px-2.5 py-1 font-mono text-[10.5px] font-bold text-[#12141b] transition-transform duration-200 group-hover:scale-105"
+            className="relative z-20 inline-flex shrink-0 items-center gap-1 rounded-full bg-sun px-2.5 py-1 font-mono text-[11px] font-bold text-[#12141b] transition-transform duration-200 group-hover:scale-105"
             style={{transform: 'translateZ(24px)'}}
           >
             <FlipIcon className="size-3" />
@@ -393,7 +369,7 @@ function MoodMeter({
           <button
             type="button"
             onClick={() => onNapToggle(!sleepy)}
-            className={`pressable cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold tracking-[0.03em] ${
+            className={`pressable cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.03em] ${
               sleepy
                 ? 'border-disc/40 bg-disc/10 text-disc'
                 : 'border-line bg-field/80 text-mute hover:border-ink/40 hover:text-ink'
@@ -437,6 +413,13 @@ export default function App() {
   const [mood, setMood] = useState<Mood>({face: 'base', patience: 100, pulls: 0});
   const [actionSignal, setActionSignal] = useState<FaceActionSignal>(null);
   const scrolledPastHero = useScrolledPast(560);
+  const returning = useRef(false);
+  useEffect(() => {
+    if (!scrolledPastHero && returning.current) {
+      returning.current = false;
+      setActionSignal(prev => ({type: 'hello', seq: (prev?.seq ?? 0) + 1}));
+    }
+  }, [scrolledPastHero]);
   const activeSection = useActiveSection(SECTION_IDS);
 
   const onMood = useCallback((m: Mood) => setMood(m), []);
@@ -476,7 +459,7 @@ export default function App() {
       <div className="flex min-h-[100svh] flex-col overflow-x-clip">
         <Header dark={dark} onToggle={toggle} onOpenWechat={() => setWechatOpen(true)} />
 
-        <main className="relative isolate flex flex-1 flex-col px-[clamp(16px,2.4vw,36px)] pt-[clamp(20px,5vh,52px)] text-center">
+        <main className="home-hero relative isolate flex flex-1 flex-col px-[clamp(16px,2.4vw,36px)] pt-[clamp(20px,5vh,52px)] text-center">
           <h1
             ref={title}
             className="headline hero-lead relative z-0 inline-block w-fit self-center text-[21vw] md:whitespace-nowrap"
@@ -485,7 +468,7 @@ export default function App() {
             <span className="marker hero-marker-sweep">{person.name}</span>
           </h1>
 
-          <div className="relative grid flex-1 grid-cols-1 items-end gap-x-8 gap-y-8 text-left md:grid-cols-[1fr_auto_1fr]">
+          <div className="hero-grid relative grid flex-1 grid-cols-1 items-end gap-x-8 gap-y-8 text-left md:grid-cols-[1fr_auto_1fr]">
             <div
               ref={stageRef}
               className="stage relative mx-auto aspect-square w-full max-w-[440px] md:order-2 md:w-[min(46vw,78svh)] md:max-w-none"
@@ -495,7 +478,7 @@ export default function App() {
                   showHint ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
                 }`}
               >
-                {sleepy ? 'zZz · wake me' : 'pull my face'}
+                {sleepy ? '点我叫醒' : '捏捏看'}
                 <svg
                   viewBox="0 0 60 40"
                   className="ml-6 block h-8 w-12 -scale-x-100"
@@ -519,7 +502,7 @@ export default function App() {
               </p>
             </div>
 
-            <div className="hero-support-left relative z-10 max-w-[360px] space-y-2.5 pb-[clamp(20px,5vh,48px)] text-lede md:order-1">
+            <div className="hero-support-left relative z-10 max-w-[360px] space-y-2.5 md:pb-[clamp(20px,5vh,48px)] text-lede md:order-1">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute">
                 <span className="live-dot size-1.5 rounded-full bg-disc text-disc" aria-hidden />
                 <span>{person.role}</span>
@@ -538,7 +521,7 @@ export default function App() {
               ))}
             </div>
 
-            <div className="hero-support-right relative z-10 flex flex-col gap-5 pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">
+            <div className="hero-support-right relative z-10 flex flex-col-reverse gap-5 md:flex-col pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">
               <MoodMeter mood={mood} onNapToggle={handleNapToggle} />
               <HeroActions
                 onOpenArch={() => setArchLayerId('L5')}
@@ -567,7 +550,7 @@ export default function App() {
                     className={`group relative inline-flex cursor-pointer items-baseline text-wordmark transition-colors hover:text-ink ${p.font}`}
                   >
                     <span>{p.name}</span>
-                    <span className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full bg-field px-1.5 py-0.5 font-mono text-[9.5px] font-semibold not-italic tracking-normal text-accent opacity-0 shadow-xs ring-1 ring-line transition-all duration-180 group-hover:translate-y-0 group-hover:opacity-100">
+                    <span className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full bg-field px-1.5 py-0.5 font-mono text-[11px] font-semibold not-italic tracking-normal text-accent opacity-0 shadow-xs ring-1 ring-line transition-all duration-180 group-hover:translate-y-0 group-hover:opacity-100">
                       {p.hint}
                     </span>
                   </button>
@@ -587,6 +570,7 @@ export default function App() {
 
       {/* Below-the-fold full portfolio sections */}
       <PortfolioSections
+        onReturnHome={() => { returning.current = true; }}
         onOpenArch={(id) => setArchLayerId(id ?? 'L5')}
         onOpenProject={(k) => setProjectKey(k)}
         onOpenWechat={() => setWechatOpen(true)}

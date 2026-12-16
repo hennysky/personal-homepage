@@ -1,4 +1,4 @@
-import {Suspense, lazy, useState, type PointerEvent} from 'react';
+import {Suspense, lazy, useEffect, useRef, useState, type PointerEvent} from 'react';
 import {
   campaignMetrics,
   collabTiers,
@@ -49,14 +49,14 @@ function MetricColumn({metric, active, index}: {metric: CampaignMetric; active: 
             />
             <span className="text-[13.5px] font-bold text-ink">{metric.label}</span>
           </div>
-          <span className="font-mono text-[10px] font-semibold tracking-[0.08em] text-mute">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.08em] text-mute">
             {metric.tag}
           </span>
         </div>
 
         <div
-          className={`mt-3 font-display text-[clamp(28px,2.8vw,38px)] leading-none font-black tracking-[-0.035em] tabular-nums ${
-            metric.accent ? 'text-accent' : 'text-ink'
+          className={`mt-3 font-display text-[clamp(28px,2.8vw,38px)] leading-none font-medium tracking-[-0.035em] tabular-nums ${
+            metric.accent ? 'text-accent font-semibold' : 'text-ink'
           }`}
         >
           {formatMetricValue(current, metric)}
@@ -94,7 +94,7 @@ function MetricColumn({metric, active, index}: {metric: CampaignMetric; active: 
             </div>
           </div>
         ) : (
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-disc/35 bg-disc/10 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-accent">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-disc/25 bg-field px-2.5 py-0.5 font-mono text-[11px] font-semibold text-accent">
             <span>{metric.afterLabel}</span>
           </div>
         )}
@@ -125,7 +125,7 @@ function MoPetParallaxCard() {
       rel="noreferrer"
       onPointerMove={handleMove}
       onPointerLeave={() => setPt({x: 0, y: 0, on: false})}
-      className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-[#101526] p-6 text-white transition-colors hover:border-disc/60 md:p-7 lg:col-span-7"
+      className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] bg-[#101526] p-6 text-white md:p-7 lg:col-span-7"
     >
       {/* Layer 0: Deep blueprint grid shifting away */}
       <div
@@ -171,10 +171,7 @@ function MoPetParallaxCard() {
 
       {/* Layer 3: Foreground copy & parallax pills */}
       <div className="relative z-20 order-first flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/8 px-3 py-1 font-mono text-[10.5px] font-semibold tracking-[0.06em] text-sun backdrop-blur-xs">
-          <span className="live-dot size-1.5 rounded-full bg-sun text-sun" aria-hidden />
-          <span>桌面端 · macOS / Win</span>
-        </span>
+        <span className="font-mono text-[12px] text-white/75">macOS / Windows</span>
         <span className="inline-flex items-center gap-1 font-mono text-[11.5px] font-semibold text-white/85 group-hover:text-sun">
           <span>免费下载 / 试玩</span>
           <ArrowUpRightIcon className="size-3.5" />
@@ -192,16 +189,9 @@ function MoPetParallaxCard() {
           捏捏宠 MoPet
         </h3>
         <p className="mt-2 text-[13.5px] leading-relaxed text-white/75">
-          macOS（M 芯片 / Intel）+ Windows 跨平台桌面 3D 解压伴侣。实时捏脸形变、花朵罗盘与 360° 眼球跟随。
+          把这张脸带到桌面上。你移动鼠标，它跟着看。捏一下脸，还会变表情。
         </p>
-        <div className="mt-4 flex flex-wrap gap-1.5 text-[11px]">
-          <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-white/85">
-            桌面实时捏脸
-          </span>
-          <span className="rounded-full border border-white/15 bg-black/40 px-2.5 py-1 text-white/85">
-            苹果 / Win 都能装
-          </span>
-        </div>
+
       </div>
     </a>
   );
@@ -215,7 +205,7 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
     <div
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
-      className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-field p-6 md:p-7 lg:col-span-5"
+      className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] bg-field p-6 md:p-7 lg:col-span-5"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11.5px] font-semibold text-accent">
@@ -244,7 +234,7 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
             }`}
             style={{transitionTimingFunction: 'var(--ease-out)'}}
           >
-            <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
+            <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
               <span className="flex items-center gap-1.5 text-emerald-400">
                 <span className="size-1.5 rounded-full bg-emerald-400" aria-hidden />
                 <span>DSHNotch</span>
@@ -280,7 +270,7 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
           </button>
         </div>
 
-        <div className="mt-3 flex items-center justify-between px-1 text-[10.5px] text-white/50">
+        <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-white/50">
           <span>悬停或点刘海展开余额</span>
           <span>免费开源</span>
         </div>
@@ -298,15 +288,42 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
   );
 }
 
+function BackToTop({onReturn}: {onReturn: () => void}) {
+  const [ref, arrived] = useInViewOnce<HTMLAnchorElement>('0px');
+  return (
+    <a ref={ref} href="#" onClick={onReturn} data-arrived={arrived}
+      className="back-home pressable inline-flex items-center gap-2 font-semibold text-ink hover:text-accent">
+      <img src={arrived ? faces.x_tongue.src : faces.base.src} alt="" className="size-8 rounded-full bg-disc" />
+      回到顶部 ↑
+    </a>
+  );
+}
+
 export function PortfolioSections({
+  onReturnHome,
   onOpenArch,
   onOpenProject,
   onOpenWechat,
 }: {
+  onReturnHome: () => void;
   onOpenArch: (layerId?: LakehouseLayer['id']) => void;
   onOpenProject: (key: ProjectModalKey) => void;
   onOpenWechat: () => void;
 }) {
+  const timeline = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!timeline.current || !('IntersectionObserver' in window)) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute('data-reached', 'true');
+        observer.unobserve(entry.target);
+      }
+    }, {rootMargin: '0px 0px -12% 0px'});
+    for (const step of timeline.current.children) observer.observe(step);
+    return () => observer.disconnect();
+  }, []);
+
   const [workRef, workVisible] = useInViewOnce<HTMLElement>();
   const [flippedRule, setFlippedRule] = useState<Record<string, boolean>>({});
   const [selectedIntent, setSelectedIntent] = useState<string>(collabTiers[0].id);
@@ -333,10 +350,10 @@ export function PortfolioSections({
       <section
         id="work"
         ref={workRef}
-        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-20 md:py-28"
+        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-16 md:py-24"
       >
         <div className="mx-auto max-w-[1160px]">
-          <div className="flex items-center justify-between text-micro font-medium uppercase text-mute">
+          <div className="section-index">
             <span className="flex items-center gap-2">
               <span className="font-mono font-bold text-accent">01</span>
               <span>生产实践 · 海纳艺术 2026</span>
@@ -348,12 +365,12 @@ export function PortfolioSections({
           <div className="mt-7 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-[660px]">
               <h2 className="font-display text-[clamp(26px,3.2vw,44px)] leading-[1.12] font-black tracking-[-0.03em]">
-                一个人推进 31 模块经营中台，
+                一个人改造经营中台，
                 <br />
-                把快撑爆的旧库改顺了。
+                从磁盘占用 94% 开始。
               </h2>
               <p className="mt-3.5 text-[15px] leading-relaxed text-mute">
-                过去一年在海纳艺术，我怎么一步步解决磁盘告警 94%、采集 4 小时超时与财务三维度对账差额：
+                采集跑了 4 小时还会超时，财务对账也有差额。我把在海纳艺术解决这些问题的过程拆成了四步。
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -370,7 +387,7 @@ export function PortfolioSections({
                 onClick={() => onOpenProject('haina')}
                 className="pressable group inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-field px-5 text-ui font-semibold text-ink hover:border-ink"
               >
-                <span>看板真图</span>
+                <span>查看看板截图</span>
                 <ArrowUpRightIcon className="size-3.5" />
               </button>
             </div>
@@ -417,17 +434,17 @@ export function PortfolioSections({
       </section>
 
       {/* =====================================================================
-          02 · 自己做的小项目：非对称空间 Bento 画廊（2.5D 视差 + 动态刘海）
+          02 · 我给自己做的工具：非对称空间 Bento 画廊（2.5D 视差 + 动态刘海）
          ===================================================================== */}
       <section
         id="projects"
-        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-20 md:py-28"
+        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-16 md:py-24"
       >
         <div className="mx-auto max-w-[1160px]">
-          <div className="flex items-center justify-between text-micro font-medium uppercase text-mute">
+          <div className="section-index">
             <span className="flex items-center gap-2">
               <span className="font-mono font-bold text-accent">02</span>
-              <span>开源与自制工具 · SIDE PROJECTS</span>
+              <span>小项目</span>
             </span>
             <span className="font-mono">THINGS I BUILT</span>
           </div>
@@ -435,13 +452,13 @@ export function PortfolioSections({
           <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <h2 className="font-display text-[clamp(28px,3.2vw,42px)] leading-[1.12] font-black tracking-[-0.03em]">
-                自己做的小项目
+                我给自己做的工具
               </h2>
               <p className="mt-2 max-w-[540px] text-[15px] text-mute">
-                都不是练手 Demo，全是为了解决自己每天遇到的真实痛点做出来的，现在仍在高频运行。
+                从 Mac 刘海里的日历，到陪我工作的桌面宠物，都源于我每天遇到的小麻烦。
               </p>
             </div>
-            <span className="font-serif text-[24px] italic text-mute">Things I Built</span>
+
           </div>
 
           {/* Asymmetric 12-Col Spatial Bento Grid */}
@@ -456,7 +473,7 @@ export function PortfolioSections({
             <button
               type="button"
               onClick={() => onOpenProject('skills')}
-              className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] border border-line-strong bg-field p-6 text-left hover:border-disc/60 lg:col-span-4"
+              className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] bg-field p-6 text-left lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between text-[11.5px] font-semibold text-accent">
@@ -484,7 +501,7 @@ export function PortfolioSections({
               href={person.shelf}
               target="_blank"
               rel="noreferrer"
-              className="pressable group flex flex-col justify-between rounded-[24px] border border-line-strong bg-field p-6 text-left hover:border-disc/60 lg:col-span-4"
+              className="pressable group flex flex-col justify-between rounded-[24px] bg-field p-6 text-left lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between text-[11.5px] font-semibold text-accent">
@@ -495,7 +512,7 @@ export function PortfolioSections({
                   我的个人书柜
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-mute">
-                  挂在 yinqijun.com/shelf/ 上的小书架，存着跨行七年反复翻过的产品、数据与做事书单。
+                  跨行七年，我反复翻过的那些书，聊产品、数据，也聊怎么做事。
                 </p>
               </div>
               {/* Stylized mini bookshelf spine bar */}
@@ -516,7 +533,7 @@ export function PortfolioSections({
                   />
                 ))}
                 <span className="ml-auto font-mono text-[11px] font-semibold text-accent">
-                  /shelf/ ↗
+                  /shelf/
                 </span>
               </div>
             </a>
@@ -525,7 +542,7 @@ export function PortfolioSections({
             <button
               type="button"
               onClick={() => onOpenProject('briefing')}
-              className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] border border-line-strong bg-field p-6 text-left hover:border-disc/60 lg:col-span-4"
+              className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] bg-field p-6 text-left lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between text-[11.5px] font-semibold text-accent">
@@ -545,7 +562,7 @@ export function PortfolioSections({
                   14 个账号
                 </span>
                 <span className="text-accent">→</span>
-                <span className="rounded-full border border-disc/35 bg-disc/10 px-2.5 py-1 text-accent">
+                <span className="rounded-full border border-disc/25 bg-field px-2.5 py-1 text-accent">
                   去水分核实
                 </span>
                 <span className="text-accent">→</span>
@@ -563,20 +580,20 @@ export function PortfolioSections({
          ===================================================================== */}
       <section
         id="track"
-        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-20 md:py-28"
+        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-16 md:py-24"
       >
         <div className="mx-auto max-w-[1160px]">
-          <div className="flex items-center justify-between text-micro font-medium uppercase text-mute">
+          <div className="section-index">
             <span className="flex items-center gap-2">
               <span className="font-mono font-bold text-accent">03</span>
-              <span>跨界底色与习惯 · TRACK RECORD</span>
+              <span>工作履历</span>
             </span>
             <span className="font-mono">7 YEARS · 3 PIVOTS</span>
           </div>
 
           <div className="mt-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <h2 className="font-display text-[clamp(26px,3.2vw,42px)] leading-[1.14] font-black tracking-[-0.03em]">
-              6 家公司，3 次跨界，先把业务看懂再用 AI。
+              6 家公司，3 次跨界。
             </h2>
             <span className="font-mono text-[11.5px] text-mute">
               土木工程 → 社交与政务审计 → AI 产品与经营系统
@@ -584,19 +601,19 @@ export function PortfolioSections({
           </div>
 
           {/* Horizontal 4-Stage Ascending Career Pivot Strip (chronological left → right) */}
-          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div ref={timeline} className="career-path mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[...experiences].reverse().map((exp, idx) => {
-              const isCurrent = idx === 3;
-              const isLast = idx === 3;
+              const isCurrent = idx === experiences.length - 1;
+              const isLast = idx === experiences.length - 1;
               const parts = exp.company.split(' · ');
               const [org, role] = parts.length === 2 ? parts : [exp.company, ''];
 
               return (
-                <div key={exp.company} className="flex flex-col">
+                <div key={exp.company} className="career-step flex flex-col" style={{'--step': idx} as React.CSSProperties}>
                   {/* Dedicated Timeline Rail above each card (dot & connector dead-center aligned) */}
                   <div className="mb-3 flex items-center gap-2.5">
                     <span
-                      className={`size-2.5 shrink-0 rounded-full ${
+                      className={`career-dot size-2.5 shrink-0 rounded-full ${
                         isCurrent
                           ? 'bg-disc ring-4 ring-disc/20'
                           : idx === 1
@@ -605,27 +622,23 @@ export function PortfolioSections({
                       }`}
                       aria-hidden
                     />
-                    <span
-                      className={`shrink-0 font-mono text-[12px] font-bold tabular-nums ${
-                        isCurrent ? 'text-accent' : 'text-mute'
-                      }`}
-                    >
+                    <span className="shrink-0 font-mono text-[12px] font-medium tabular-nums text-mute">
                       {exp.year}
                     </span>
                     {!isLast && (
                       <span
                         aria-hidden
-                        className="hidden h-px flex-1 bg-line-strong lg:block"
+                        className="career-rail hidden h-px flex-1 bg-line-strong lg:block"
                       />
                     )}
                   </div>
 
                   {/* Clean Card */}
                   <div
-                    className={`flex flex-1 flex-col justify-between rounded-2xl border p-5 ${
+                    className={`flex flex-1 flex-col justify-between py-2 pr-3 ${
                       isCurrent
-                        ? 'border-disc/55 bg-field ring-1 ring-disc/15'
-                        : 'border-line bg-field/70'
+                        ? 'career-current'
+                        : ''
                     }`}
                   >
                     <div>
@@ -663,10 +676,9 @@ export function PortfolioSections({
                   做事规矩 · 用 AI 干活的三条底线
                 </div>
                 <h3 className="mt-1.5 font-display text-[22px] font-black tracking-[-0.02em] sm:text-[26px]">
-                  我不写代码，怎么敢让 AI 动<span className="marker">线上系统</span>？
+                  我不写代码，<br className="sm:hidden" />怎么敢让 AI 动<span className="whitespace-nowrap"><span className="marker">线上系统</span>？</span>
                 </h3>
               </div>
-              <p className="text-[13px] text-mute">点右下角看每条规矩背后的真实经历</p>
             </div>
 
             <div className="mt-6 grid gap-5 md:grid-cols-3">
@@ -678,7 +690,7 @@ export function PortfolioSections({
                     className={`flex min-h-[220px] flex-col justify-between rounded-2xl border p-6 transition-colors ${
                       showIncident
                         ? 'border-sun/60 bg-field'
-                        : 'border-line-strong bg-field/70'
+                        : 'border-transparent bg-field/70'
                     }`}
                   >
                     <div>
@@ -718,22 +730,22 @@ export function PortfolioSections({
          ===================================================================== */}
       <section
         id="collab"
-        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-20 md:py-28"
+        className="scroll-mt-16 border-t border-line px-[clamp(16px,2.4vw,36px)] py-16 md:py-24"
       >
         <div className="mx-auto max-w-[1160px]">
-          <div className="flex items-center justify-between text-micro font-medium uppercase text-mute">
+          <div className="section-index">
             <span className="flex items-center gap-2">
               <span className="font-mono font-bold text-accent">04</span>
-              <span>合作与直连 · ENGAGEMENT</span>
+              <span>合作方式</span>
             </span>
             <span className="font-mono">ZHENGZHOU / REMOTE</span>
           </div>
 
           <h2 className="mt-6 font-display text-[clamp(28px,3.6vw,44px)] leading-[1.14] font-black tracking-[-0.03em]">
-            AI 带来技术平权，我做<span className="marker">认知平权</span>。
+            有难题，<span className="marker">一起拆</span>。
           </h2>
           <p className="mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-mute">
-            把复杂的技术和业务拆成人人用得上的系统，是 AI 时代产品经理最值钱的事。如果你正缺一个能直接把烂摊子落地的人，下面三种方式都可以随时聊。
+            可以从一张对不上的报表、一个反复手工操作的流程聊起。我在郑州，也可以远程合作。
           </p>
 
           {/* Asymmetric 1 + 2 Editorial Layout */}
@@ -744,7 +756,7 @@ export function PortfolioSections({
                   <span className="font-mono text-[11px] font-bold tracking-[0.06em] text-accent">
                     {featuredTier.kicker}
                   </span>
-                  <span className="rounded-full bg-disc px-3 py-0.5 font-mono text-[10px] font-semibold text-white">
+                  <span className="rounded-full bg-disc px-3 py-0.5 font-mono text-[11px] font-semibold text-white">
                     {featuredTier.tag}
                   </span>
                 </div>
@@ -793,7 +805,7 @@ export function PortfolioSections({
                       <span className="font-mono text-[11px] font-semibold text-accent">
                         {tier.kicker}
                       </span>
-                      <span className="font-mono text-[10.5px] text-mute">{tier.tag}</span>
+                      <span className="font-mono text-[11px] text-mute">{tier.tag}</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold tracking-[-0.015em]">
                       {tier.title}
@@ -825,7 +837,7 @@ export function PortfolioSections({
                         key={t.id}
                         type="button"
                         onClick={() => setSelectedIntent(t.id)}
-                        className={`pressable cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[10.5px] font-semibold transition-colors ${
+                        className={`pressable cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold transition-colors ${
                           selectedIntent === t.id
                             ? 'border-accent bg-disc/15 text-accent'
                             : 'border-line text-mute hover:border-ink/40 hover:text-ink'
@@ -862,7 +874,7 @@ export function PortfolioSections({
             </div>
           </div>
 
-          <footer className="mt-14 flex flex-col items-start justify-between gap-4 border-t border-line pt-7 text-[13px] text-mute sm:flex-row sm:items-center">
+          <footer className="mt-14 flex flex-wrap items-center justify-between gap-5 border-t border-line pt-7 text-[13px] text-mute">
             <div>
               © 2026 {person.fullName} · 郑州 ·{' '}
               <a
@@ -918,6 +930,7 @@ export function PortfolioSections({
                 <ArrowUpRightIcon className="size-3" />
               </a>
             </div>
+            <BackToTop onReturn={onReturnHome} />
           </footer>
         </div>
       </section>

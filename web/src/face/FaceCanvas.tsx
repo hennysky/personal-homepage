@@ -3,7 +3,7 @@ import {faces, releaseFaces, rig, type FaceKey} from '../content';
 import {FaceEngine} from './engine';
 
 export type Mood = {face: FaceKey; patience: number; pulls: number};
-export type FaceActionSignal = {type: 'sleep' | 'wake'; seq: number} | null;
+export type FaceActionSignal = {type: 'sleep' | 'wake' | 'hello'; seq: number} | null;
 
 type Props = {
   stageRef: RefObject<HTMLDivElement | null>;
@@ -13,7 +13,7 @@ type Props = {
 };
 
 /** Neutral time after a release before he goes back to just watching the cursor. */
-const HOLD_MS = 5000;
+const HOLD_MS = 2200;
 /** Idle duration before he naturally gets drowsy and nods off. */
 const IDLE_SLEEP_MS = 10000;
 
@@ -46,7 +46,7 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
   const ringRef = useRef<HTMLDivElement>(null);
   const onMoodRef = useRef(onMood);
   onMoodRef.current = onMood;
-  const triggerActionRef = useRef<((type: 'sleep' | 'wake') => void) | null>(null);
+  const triggerActionRef = useRef<((type: 'sleep' | 'wake' | 'hello') => void) | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -199,7 +199,7 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
           e.poke(0.5, 0.52);
           mode = 'after';
           afterAt = performance.now();
-          show('x_shock');
+          show(type === 'hello' ? 'x_tongue' : 'x_shock');
         }
       };
 
@@ -278,8 +278,9 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
       };
 
       const onWindowMove = (ev: PointerEvent) => {
-        if (ev.pointerType !== 'mouse') return;
+        if (ev.pointerType !== 'mouse' || !heroVisible) return;
         const next = local(ev);
+        e.lookAt((next.x - stage.x) / stage.size, (next.y - stage.y) / stage.size);
         const moved = cursor ? Math.hypot(next.x - cursor.x, next.y - cursor.y) : 999;
         cursor = next;
         const overFace = !!e.pick(cursor.x, cursor.y);
@@ -329,10 +330,6 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
         report();
       }, 120);
 
-      // Only run the loop while the hero is on screen.
-      const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? e.start() : e.stop()));
-      io.observe(canvas);
-
       cleanups.push(() => {
         triggerActionRef.current = null;
         hit.removeEventListener('pointerdown', onDown);
@@ -343,7 +340,6 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
         hit.removeEventListener('touchstart', onTouchStart);
         window.removeEventListener('pointermove', onWindowMove);
         window.clearInterval(timer);
-        io.disconnect();
         e.destroy();
       });
     })();
@@ -366,7 +362,7 @@ export function FaceCanvas({stageRef, discColor, onMood, actionSignal}: Props) {
       <div
         ref={hitRef}
         role="img"
-        aria-label="Ethan. Grab and stretch his face to change his expression."
+        aria-label="尹启钧的互动头像，拖动脸颊切换表情"
         className="absolute z-30 select-none"
       >
         {(!ready || failed) && (

@@ -19,11 +19,18 @@ const faceVert = `#version 300 es
 in vec2 aUv;
 uniform vec2 uView;
 uniform vec3 uStage;
+uniform vec4 uExpression; // gaze x/y, blink, eyebrow lift
 uniform vec4 uGrab[${SLOTS}];
 out vec2 vUv;
 out float vStretch;
 void main() {
   vec2 p = uStage.xy + aUv * uStage.z;
+  // Local eyelid and brow movement inside the glasses, in portrait UV space.
+  vec2 eye = vec2(abs(aUv.x - 0.5) - 0.083, aUv.y - 0.422);
+  float lid = 1.0 - smoothstep(0.72, 1.0, length(eye / vec2(0.054, 0.041)));
+  p += (uExpression.xy - vec2(0.0, eye.y * uExpression.z)) * lid * uStage.z;
+  vec2 brow = (aUv - vec2(0.404, 0.329)) / vec2(0.075, 0.04);
+  p.y -= uStage.z * uExpression.w * (1.0 - smoothstep(0.3, 1.0, length(brow)));
   float s = 0.0;
   for (int i = 0; i < ${SLOTS}; i++) {
     vec2 d = aUv - uGrab[i].xy;
@@ -177,6 +184,11 @@ export class FaceEngine {
   private texB: string;
   private mix = 0;
   private lastHeld = 0;
+  private motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  private gaze = {x: 0, y: 0};
+  private expression = new Float32Array(4);
+  private nextBlink = performance.now() + 3100;
+  private nextLift = performance.now() + 6100;
   private raf = 0;
   private last = 0;
   private disposed = false;
@@ -197,7 +209,7 @@ export class FaceEngine {
 
     this.face = compile(gl, faceVert, faceFrag);
     this.disc = compile(gl, discVert, discFrag);
-    this.fu = uniforms(gl, this.face, ['uView', 'uStage', 'uGrab', 'uA', 'uB', 'uMix', 'uDisc', 'uFlush', 'uCheeks', 'uFace', 'uNose']);
+    this.fu = uniforms(gl, this.face, ['uView', 'uStage', 'uGrab', 'uExpression', 'uA', 'uB', 'uMix', 'uDisc', 'uFlush', 'uCheeks', 'uFace', 'uNose']);
     this.du = uniforms(gl, this.disc, ['uView', 'uStage', 'uDisc', 'uAa', 'uColor']);
 
     // Grid mesh in UV space; the vertex shader places and warps it.
@@ -297,6 +309,11 @@ export class FaceEngine {
 
   setStage(stage: Stage) {
     this.stage = stage;
+  }
+
+  lookAt(u: number, v: number) {
+    this.gaze.x = 0.009 * Math.tanh((u - 0.5) * 4);
+    this.gaze.y = 0.005 * Math.tanh((v - 0.42) * 3);
   }
 
   setFace(key: string) {
@@ -404,7 +421,25 @@ export class FaceEngine {
     this.last = 0;
   }
 
+  private updateExpression(dt: number, now: number) {
+    const pose = this.expression;
+    if (this.motion.matches || this.held || this.texB !== this.baseKey) {
+      pose.fill(0);
+      return;
+    }
+    const follow = 1 - Math.exp(-dt * 14);
+    pose[0] += (this.gaze.x - pose[0]) * follow;
+    pose[1] += (this.gaze.y - pose[1]) * follow;
+    const blink = (now - this.nextBlink) / 185;
+    const lift = (now - this.nextLift) / 570;
+    pose[2] = blink > 0 && blink < 1 ? 0.94 * Math.sin(Math.PI * blink) : 0;
+    pose[3] = lift > 0 && lift < 1 ? 0.01 * Math.sin(Math.PI * lift) : 0;
+    if (blink >= 1) this.nextBlink = now + 3300 + Math.random() * 2400;
+    if (lift >= 1) this.nextLift = now + 8000 + Math.random() * 5000;
+  }
+
   private step(dt: number, now: number) {
+    this.updateExpression(dt, now);
     for (const s of this.slots) {
       if (!s.live) continue;
       if (s.pointer !== null) {
@@ -464,6 +499,7 @@ export class FaceEngine {
     const g = new Float32Array(SLOTS * 4);
     this.slots.forEach((s, i) => s.live && g.set([s.ax, s.ay, s.ox, s.oy], i * 4));
     gl.uniform4fv(this.fu.uGrab, g);
+    gl.uniform4fv(this.fu.uExpression, this.expression);
     gl.uniform4f(this.fu.uDisc, disc.x, disc.y, disc.r, 1 / (size * dpr));
     gl.uniform1f(this.fu.uFlush, this.flush);
     gl.uniform4f(this.fu.uCheeks, cheeks[0].x, cheeks[0].y, cheeks[1].x, cheeks[1].y);
