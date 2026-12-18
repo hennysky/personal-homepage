@@ -301,9 +301,9 @@ function HoloFrontCanvas({
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
 
-export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => void}) {
+export function HoloCardModal({open, initialBack, onClose}: {open: boolean; initialBack: boolean; onClose: () => void}) {
   const titleId = useId();
-  const [flipped, setFlipped] = useState(false);
+  const [flipped, setFlipped] = useState(initialBack);
   const [tilt, setTilt] = useState({x: 0, y: 0, active: false});
   const [depth, setDepth] = useState(1.0);
   const [holo, setHolo] = useState(1.1);
@@ -315,13 +315,6 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
     startY: 0,
     moved: false,
   });
-
-  useEffect(() => {
-    if (open) {
-      setFlipped(false);
-      setTilt({x: 0, y: 0, active: false});
-    }
-  }, [open]);
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -370,15 +363,15 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
     }
   };
 
-  const rotateX = -tilt.y * 16;
-  const rotateY = (flipped ? 180 : 0) + tilt.x * 19;
+  const rotateX = flipped ? 0 : -tilt.y * 16;
+  const rotateY = flipped ? 180 : tilt.x * 19;
 
   return (
     <NativeDialog
       open={open}
       onClose={onClose}
       labelledBy={titleId}
-      className="w-[min(430px,calc(100vw-24px))]"
+      className="contact-card w-[min(430px,calc(100vw-24px))]"
     >
       <div className="relative flex flex-col items-center">
         {/* Top bar */}
@@ -410,8 +403,8 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
         {/* 3D Flippable WebGL2 Four-Layer Holographic Card */}
         <div
           className="holo-scene w-full max-w-[360px]"
-          onPointerMove={handlePointerMove}
-          onPointerDown={handlePointerDown}
+          onPointerMove={flipped ? undefined : handlePointerMove}
+          onPointerDown={flipped ? undefined : handlePointerDown}
           onPointerUp={handlePointerUp}
           onPointerLeave={handlePointerLeave}
         >
@@ -424,12 +417,13 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
           >
             {/* FRONT FACE: Real WebGL2 4-Layer Parallax + Rainbow Foil + Voronoi Sparkles */}
             <div
+              inert={flipped}
               onClick={() => {
                 if (!dragRef.current.moved) setFlipped(true);
               }}
               className="holo-face absolute inset-0 flex cursor-grab flex-col justify-between overflow-hidden rounded-[26px] border border-sun/45 bg-[#0a0d16] p-5 text-white shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)] active:cursor-grabbing"
             >
-              {open && (
+              {open && !flipped && (
                 <HoloFrontCanvas tilt={tilt} depth={depth} holo={holo} sparkle={sparkle} />
               )}
 
@@ -460,7 +454,7 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
             </div>
 
             {/* BACK FACE: High-contrast WeChat QR + One-click Copy Email */}
-            <div className="holo-face holo-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-page p-6 text-center text-ink shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)]">
+            <div inert={!flipped} className="holo-face holo-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-page p-6 text-center text-ink shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)]">
               <div className="relative z-20">
                 <h1 id={titleId} className="font-display text-[19px] font-black tracking-[-0.02em]">
                   扫码加我微信
@@ -495,55 +489,58 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
           </div>
         </div>
 
-        {/* Subtle material sliders (Front only) */}
+        {/* Front-face controls */}
         {!flipped && (
-          <div className="mt-3.5 grid w-full max-w-[360px] grid-cols-3 gap-3 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-white backdrop-blur-md">
-            <label className="flex flex-col gap-1">
-              <span className="flex justify-between font-mono text-[10px] text-white/75">
-                <span>立体感</span>
-                <span className="tabular-nums text-sun">{Math.round(depth * 100)}%</span>
-              </span>
-              <input
-                type="range"
-                min="0"
-                max="1.6"
-                step="0.05"
-                value={depth}
-                onChange={(e) => setDepth(parseFloat(e.target.value))}
-                className="h-1 cursor-pointer accent-[#f2b31b]"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="flex justify-between font-mono text-[10px] text-white/75">
-                <span>流光</span>
-                <span className="tabular-nums text-sun">{Math.round(holo * 100)}%</span>
-              </span>
-              <input
-                type="range"
-                min="0"
-                max="1.8"
-                step="0.05"
-                value={holo}
-                onChange={(e) => setHolo(parseFloat(e.target.value))}
-                className="h-1 cursor-pointer accent-[#2f4bf0]"
-              />
-            </label>
-            <label className="flex flex-col gap-1">
-              <span className="flex justify-between font-mono text-[10px] text-white/75">
-                <span>微闪</span>
-                <span className="tabular-nums text-sun">{Math.round(sparkle * 100)}%</span>
-              </span>
-              <input
-                type="range"
-                min="0"
-                max="1.8"
-                step="0.05"
-                value={sparkle}
-                onChange={(e) => setSparkle(parseFloat(e.target.value))}
-                className="h-1 cursor-pointer accent-[#f2b31b]"
-              />
-            </label>
-          </div>
+          <details className="mt-3 w-full max-w-[360px] text-center text-sm text-white">
+            <summary className="cursor-pointer">调整卡片光效</summary>
+            <div className="mt-3.5 grid w-full max-w-[360px] grid-cols-3 gap-3 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-white backdrop-blur-md">
+              <label className="flex flex-col gap-1">
+                <span className="flex justify-between font-mono text-[10px] text-white/75">
+                  <span>立体感</span>
+                  <span className="tabular-nums text-sun">{Math.round(depth * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1.6"
+                  step="0.05"
+                  value={depth}
+                  onChange={(e) => setDepth(parseFloat(e.target.value))}
+                  className="h-1 cursor-pointer accent-[#f2b31b]"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="flex justify-between font-mono text-[10px] text-white/75">
+                  <span>流光</span>
+                  <span className="tabular-nums text-sun">{Math.round(holo * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1.8"
+                  step="0.05"
+                  value={holo}
+                  onChange={(e) => setHolo(parseFloat(e.target.value))}
+                  className="h-1 cursor-pointer accent-[#2f4bf0]"
+                />
+              </label>
+              <label className="flex flex-col gap-1">
+                <span className="flex justify-between font-mono text-[10px] text-white/75">
+                  <span>微闪</span>
+                  <span className="tabular-nums text-sun">{Math.round(sparkle * 100)}%</span>
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="1.8"
+                  step="0.05"
+                  value={sparkle}
+                  onChange={(e) => setSparkle(parseFloat(e.target.value))}
+                  className="h-1 cursor-pointer accent-[#f2b31b]"
+                />
+              </label>
+            </div>
+          </details>
         )}
       </div>
     </NativeDialog>

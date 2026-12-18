@@ -1,25 +1,21 @@
-import {useEffect, useId, useState} from 'react';
-import {lakehouseLayers, lakehouseScenarios, type LakehouseLayer} from '../content';
+import {useEffect, useRef, useState} from 'react';
+import {person, lakehouseLayers, lakehouseScenarios, type LakehouseLayer} from '../content';
 import {useReducedMotion} from '../hooks';
-import {NativeDialog} from './NativeDialog';
-import {CloseIcon} from './Icons';
+import {CareerVideo} from './CareerVideo';
 import {LakehouseGlassStack} from './ProceduralVisuals';
 import {BeforeAfter, Reconciliation, StockQuery} from './ScenarioDemos';
 import './architecture.css';
 
 type LayerId = LakehouseLayer['id'];
-const modes = ['五层拆解', 'MCP 查数', '三账核对', '湖仓改造'];
+const modes = ['系统设计', '查库存', '对三账', '采集改造'];
 const scenarios = ['hot-query', 'mcp-agent', 'reconcile', 'hot-query'];
 const stages = {L1: '接收请求', L2: '校验权限', L3: '统一口径', L4: '选择算法', L5: '读取数据'};
 
-export function ArchModal({open, initialLayerId = 'L5', onClose}: {
-  open: boolean;
-  initialLayerId?: LayerId;
-  onClose: () => void;
-}) {
-  const titleId = useId();
-  const [layerId, setLayer] = useState(initialLayerId);
-  const [mode, setMode] = useState(0);
+export function WorkDemo() {
+  const tabs = useRef<HTMLDivElement>(null);
+  const [layerId, setLayer] = useState<LayerId>('L1');
+  const [expanded, setExpanded] = useState(false);
+  const [mode, setMode] = useState(1);
   const [step, setStep] = useState(-1);
   const reduced = useReducedMotion();
   const scenario = lakehouseScenarios.find(s => s.id === scenarios[mode])!;
@@ -40,31 +36,30 @@ export function ArchModal({open, initialLayerId = 'L5', onClose}: {
   function select(next: number, id?: LayerId) {
     setMode(next);
     setStep(-1);
-    setLayer(id ?? (next === 1 ? 'L1' : next === 2 ? 'L4' : 'L5'));
+    setLayer(id ?? (next <= 1 ? 'L1' : next === 2 ? 'L4' : 'L5'));
   }
   function run() {
     setStep(reduced ? end : 0);
   }
   const done = step === end;
   return (
-    <NativeDialog open={open} onClose={onClose} labelledBy={titleId} className="arch-dialog">
-      <div className="arch-shell">
-        <header>
-          <div>
-            <p className="text-xs font-semibold text-accent">海纳艺术 · 经营系统</p>
-            <h1 id={titleId} className="mt-1 text-xl font-bold sm:text-2xl">从店铺数据到经营报表</h1>
-          </div>
-          <button type="button" aria-label="关闭架构图弹窗" className="arch-close"
-            onClick={event => event.currentTarget.closest('dialog')?.close()}><CloseIcon /></button>
-        </header>
-        <div className="arch-tabs" role="group" aria-label="演示场景">
-          {modes.map((name, i) => <button key={name} type="button" aria-pressed={mode === i}
-            onClick={event => {
-              if (i !== mode) select(i);
-              event.currentTarget.closest('.arch-shell')!.scrollTop = 0;
-            }}>{name}</button>)}
+    <>
+      <CareerVideo src={person.inventoryVideo} label="看库存查询短片" seconds={20} title="运营如何通过 MCP 查询库存"
+        onExplore={design => {
+          select(design ? 0 : 1);
+          requestAnimationFrame(() => {
+            tabs.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus({preventScroll: true});
+            tabs.current?.scrollIntoView({block: 'start'});
+          });
+        }} />
+      <div className="arch-shell mt-4">
+        <div ref={tabs} className="arch-tabs scroll-mt-20" role="group" aria-label="亲手体验">
+          {[1, 2, 3, 0].map(i => <button key={i} type="button" aria-pressed={mode === i}
+            onClick={() => { if (i !== mode) select(i); }}>{modes[i]}</button>)}
         </div>
-        <div className="arch-body">
+        <div className="arch-body" data-folded={mode !== 0 && !expanded}>
+          {mode !== 0 && <button className="stack-toggle" aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}>{expanded ? '收起' : '展开'}五层架构 {expanded ? '−' : '+'}</button>}
           <LakehouseGlassStack selectedId={layerId} path={mode === 3 || (!mode && step < 0) ? [] : path} signal={signal} status={status} onSelect={id => select(0, id)} />
           <div className="arch-info" key={mode}>
             {mode === 0 && <>
@@ -84,6 +79,6 @@ export function ArchModal({open, initialLayerId = 'L5', onClose}: {
           </div>
         </div>
       </div>
-    </NativeDialog>
+    </>
   );
 }

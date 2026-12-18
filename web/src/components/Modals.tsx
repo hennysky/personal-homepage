@@ -12,6 +12,7 @@ export function ProjectModal({
 }) {
   const titleId = useId();
   const [activeIndex, setActiveIndex] = useState(0);
+  const [fit, setFit] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const data = modalKey ? projectModals[modalKey] : null;
@@ -88,14 +89,14 @@ export function ProjectModal({
                 <div className="group relative overflow-hidden rounded-2xl border border-line bg-field p-2.5">
                   <button
                     type="button"
-                    onClick={() => setLightboxOpen(true)}
+                    onClick={() => {setFit(false); setLightboxOpen(true);}}
                     className="relative block w-full cursor-zoom-in overflow-hidden rounded-xl bg-page/50 text-left"
                     title="点击放大查看细节"
                   >
                     <img
                       src={currentImage.src}
                       alt={currentImage.caption}
-                      className="max-h-[420px] w-full rounded-xl object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                      className={`max-h-[420px] w-full rounded-xl ${modalKey === 'haina' || modalKey === 'audit' ? 'object-cover object-top' : 'object-contain'}`}
                     />
                     <span className="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-full bg-ink/80 px-3 py-1 font-mono text-[11px] font-medium text-page backdrop-blur-sm">
                       <ZoomInIcon className="size-3.5" />
@@ -187,24 +188,28 @@ export function ProjectModal({
       >
         {currentImage && (
           <div className="relative overflow-hidden rounded-2xl border border-line-strong bg-page p-3 shadow-2xl">
-            <div className="mb-2 flex items-center justify-between gap-4 px-2">
-              <span className="text-[13px] font-medium text-mute">{currentImage.caption}</span>
+            <div className="mb-2 flex flex-wrap items-center justify-end gap-2">
+              <button type="button" className="order-1 cursor-pointer text-sm font-semibold text-accent" onClick={() => setFit(!fit)}>
+                {fit ? '放大细看' : '查看全图'}
+              </button>
+              <span className="mr-auto text-[13px] font-medium text-mute">{currentImage.caption}</span>
               <button
                 type="button"
                 autoFocus
                 onClick={() => setLightboxOpen(false)}
                 aria-label="退出放大预览"
-                className="pressable inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-[11px] font-semibold text-ink hover:border-ink"
+                className="pressable order-2 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-line px-3 py-1 font-mono text-[11px] font-semibold text-ink hover:border-ink"
               >
                 <CloseIcon className="size-3" />
                 <span>关闭</span>
               </button>
             </div>
-            <img
-              src={currentImage.src}
-              alt={currentImage.caption}
-              className="max-h-[82svh] w-full rounded-xl bg-field object-contain"
-            />
+            {lightboxOpen && <div key={currentImage.src + fit} tabIndex={0} aria-label="截图，可滚动查看"
+              className="max-h-[min(78svh,calc(100svh-130px))] overflow-auto overscroll-contain rounded-xl bg-field">
+              <img src={currentImage.src} alt={currentImage.caption}
+                className={fit ? 'mx-auto max-h-[min(78svh,calc(100svh-130px))] object-contain' :
+                  'mx-auto w-auto max-w-none min-w-[min(740px,100%)]'} />
+            </div>}
           </div>
         )}
       </NativeDialog>

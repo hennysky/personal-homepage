@@ -31,7 +31,7 @@ export function StockQuery({run, running, status, done, reset}: DemoProps) {
           onClick={() => {if (manager !== Boolean(i)) {setManager(Boolean(i)); reset();}}}>{name}</button>)}
     </div>
     <button type="button" className="arch-primary" onClick={run} disabled={running}>
-      {running ? status + '…' : done ? '重新查询' : '向 AI 提问 →'}
+      {running ? status + '…' : done ? '重新查询' : '查询库存 →'}
     </button>
     <div role="status" className="query-result">
       {done ? <>
@@ -40,7 +40,7 @@ export function StockQuery({run, running, status, done, reset}: DemoProps) {
           <tbody>{rows.map(row => <tr key={row.sku}><td>{row.sku}</td><td>{row.units}</td><td>{row.daily}</td><td><strong>{row.days} 天</strong></td></tr>)}</tbody>
         </table>
         <p className="arch-note">{manager ? '已查询 A、B 两店。' : '仅查询 A 店，B 店不在权限内。'}按库存除以日均销量估算，优先补货 A-01。</p>
-      </> : <p className="arch-note">先校验店铺权限，再读取数据。AI 和财务共用 523 项指标口径。</p>}
+      </> : <p className="arch-note">查询时先核验店铺权限，再按日均销量估算库存还能卖几天。</p>}
     </div>
   </>;
 }

@@ -189,20 +189,21 @@ export function useActiveSection(ids: readonly string[]) {
       .filter((el): el is HTMLElement => Boolean(el));
     if (!elements.length) return;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActive(visible[0].target.id);
-        }
-      },
-      {rootMargin: '-25% 0px -55% 0px', threshold: [0.05, 0.2, 0.5]},
-    );
-
-    elements.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const update = () => {
+      const line = window.innerHeight * .35;
+      const current = elements.find(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.top <= line && rect.bottom > line;
+      });
+      setActive(current?.id ?? '');
+    };
+    update();
+    window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, [ids]);
 
   return active;
@@ -222,7 +223,7 @@ export function useReadingLabel(section: string) {
       const item = pointed || (visible.size === 1 ? [...visible][0] : null);
       setLabel(item?.dataset.caption ?? '');
     };
-    const observer = new IntersectionObserver(entries => {
+    const createObserver = () => new IntersectionObserver(entries => {
       for (const entry of entries) {
         const item = entry.target as HTMLElement;
         if (entry.isIntersecting) visible.add(item);
@@ -232,7 +233,15 @@ export function useReadingLabel(section: string) {
         }
       }
       update();
-    }, {rootMargin: '-35% 0px -55% 0px'});
+    }, {rootMargin: `-${innerHeight * .35}px 0px -${innerHeight * .55}px 0px`});
+    let observer = createObserver();
+    const resize = () => {
+      observer.disconnect();
+      visible.clear();
+      observer = createObserver();
+      items.forEach(item => observer.observe(item));
+    };
+    window.addEventListener('resize', resize);
     const identify = (event: Event) => {
       pointed = event.target instanceof Element ? event.target.closest('[data-caption]') : null;
       update();
@@ -245,6 +254,7 @@ export function useReadingLabel(section: string) {
     root.addEventListener('focusout', clear);
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', resize);
       root.removeEventListener('pointerover', identify);
       root.removeEventListener('focusin', identify);
       root.removeEventListener('pointerleave', clear);

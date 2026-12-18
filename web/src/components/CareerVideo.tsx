@@ -1,4 +1,5 @@
 import {useCallback, useRef, useState} from 'react';
+import {person} from '../content';
 import {CloseIcon} from './Icons';
 import {NativeDialog} from './NativeDialog';
 
@@ -7,13 +8,28 @@ type VideoProps = {
   label?: string;
   title?: string;
   seconds?: number;
+  onExplore?: (design: boolean) => void;
 };
 
-export function CareerVideo({src, label = '看我的经历', title = '尹启钧的产品经历', seconds}: VideoProps) {
+export function CareerVideo({src, label = '看我的经历', title = '尹启钧的产品经历', seconds, onExplore}: VideoProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const [ended, setEnded] = useState(false);
+  const pending = useRef<(() => void) | null>(null);
+  function explore(design: boolean) {
+    pending.current = () => {
+      if (onExplore) onExplore(design);
+      else {
+        const track = document.getElementById('track');
+        track?.focus({preventScroll: true});
+        track?.scrollIntoView();
+      }
+    };
+    setOpen(false);
+  }
 
   const dot = useRef<HTMLSpanElement>(null);
   const motion = useRef<Animation | null>(null);
@@ -44,6 +60,7 @@ export function CareerVideo({src, label = '看我的经历', title = '尹启钧�
     if (!video) return;
     setOpen(true);
     setFailed(false);
+    setEnded(false);
     // Keep playback in the click gesture. Native controls remain available if blocked.
     video.src = src;
     void video.play().catch(() => {
@@ -59,7 +76,9 @@ export function CareerVideo({src, label = '看我的经历', title = '尹启钧�
       video.load();
     }
     setOpen(false);
-    trigger.current?.focus({preventScroll: true});
+    if (pending.current) pending.current();
+    else trigger.current?.focus({preventScroll: true});
+    pending.current = null;
   }
 
   return (
@@ -104,6 +123,8 @@ export function CareerVideo({src, label = '看我的经历', title = '尹启钧�
             controls
             playsInline
             preload="none"
+            onPlay={() => setEnded(false)}
+            onEnded={() => setEnded(true)}
             onError={() => setFailed(true)}
           />
           {failed && (
@@ -115,6 +136,13 @@ export function CareerVideo({src, label = '看我的经历', title = '尹启钧�
             </div>
           )}
         </div>
+        {ended && <div className="mt-3 flex flex-wrap justify-center gap-3 text-sm font-semibold text-white">
+          <button className="cursor-pointer rounded-full bg-disc px-4 py-3" onClick={() => explore(false)}>
+            {onExplore ? '亲手查一次库存' : '查看工作履历'}
+          </button>
+          {onExplore ? <button className="cursor-pointer rounded-full bg-black/60 px-4 py-3" onClick={() => explore(true)}>查看系统设计</button>
+            : <a className="rounded-full bg-black/60 px-4 py-3" href={person.resume} download={person.resumeFilename}>下载简历 ↓</a>}
+        </div>}
       </NativeDialog>
     </div>
   );

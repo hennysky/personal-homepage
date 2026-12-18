@@ -1,6 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
 import {useReducedMotion} from '../hooks';
-import {ArrowUpRightIcon} from './Icons';
 
 const CHAPTER_MS = 6500;
 
@@ -28,7 +27,7 @@ const RECORDS = Array.from({length: 85}, (_, i) => i);
 /**
  * Plain-Chinese 4-step interactive story player (pure GPU transform + opacity animations).
  */
-export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
+export function LakehouseMotionFilm() {
   const reduced = useReducedMotion();
   const [selected, setScene] = useState(0);
   const [preview, setPreview] = useState<number | null>(null);
@@ -310,14 +309,6 @@ export function LakehouseMotionFilm({onOpenArch}: {onOpenArch: () => void}) {
               className="pressable inline-flex h-9 w-24 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-white/8 text-[12px] font-semibold text-white hover:bg-white/15"
             >
               <span>{playing ? '❚❚ 暂停' : '▶ 继续播放'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenArch}
-              className="pressable group inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-disc px-3.5 text-[12px] font-semibold text-white hover:brightness-110"
-            >
-              <span>查看五层架构</span>
-              <ArrowUpRightIcon className="size-3" />
             </button>
           </div>
           <span className="hidden min-[360px]:block text-[11.5px] text-white/65">点击或拖动切换章节</span>

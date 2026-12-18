@@ -4,7 +4,7 @@ export const person = {
   brandMark: 'Ethan · 尹启钧',
   handle: '@ynqjn25283',
   githubHandle: 'hennysky',
-  role: '7 年产品经理 · 经营系统与 AI 应用',
+  availability: '郑州 · 优先考虑全职远程',
   location: '郑州 · 接受远程',
   email: 'yinqijun@aliyun.com',
   twitter: 'https://x.com/ynqjn25283',
@@ -21,27 +21,16 @@ export const person = {
 
 export const navLinks = [
   {label: '代表作', href: '#work', sectionId: 'work'},
-  {label: '小项目', href: '#projects', sectionId: 'projects'},
   {label: '履历', href: '#track', sectionId: 'track'},
+  {label: '小项目', href: '#projects', sectionId: 'projects'},
   {label: '合作', href: '#collab', sectionId: 'collab'},
   {label: '捏捏宠', href: person.mopet, external: true},
-  {label: '书架', href: person.shelf, external: true},
+  {label: '书柜', href: person.shelf, external: true},
 ];
 
 export const bio = [
-  '我是尹启钧，从土木转行做产品。',
-  '我在海纳艺术做经营系统。接入 MCP 后，运营在对话框里就能查到自己店里哪些款快断货了。',
-];
-
-/** Shipped projects & work — set as wordmarks in different faces, like a press strip. */
-export const press = [
-  {name: 'MoPet 捏捏宠', font: 'font-display font-bold tracking-[-0.02em]', action: 'mopet' as const, hint: '↗ 试玩'},
-  {name: '经营系统架构', font: 'font-display font-semibold', action: 'arch' as const, hint: '◉ 看拆解'},
-  {name: 'DSHNOTCH', font: 'font-wide tracking-[0.08em]', action: 'dshnotch' as const, hint: '▤ 看截图'},
-  {name: 'AI 工具集', font: 'font-display font-bold tracking-[-0.02em]', action: 'skills' as const, hint: '▤ 看清单'},
-  {name: '智慧审计', font: 'font-display font-semibold', action: 'audit' as const, hint: '▤ 看项目'},
-  {name: '全职 / 合作', font: 'font-mono tracking-[0.02em]', action: 'collab' as const, hint: '↓ 聊合作'},
-  {name: '个人书架', font: 'font-display font-medium italic', action: 'shelf' as const, hint: '↗ 逛书柜'},
+  '尹启钧 · 7 年产品经理',
+  '我从土木转行，做过游戏、语音社交和政务审计。现在做跨境电商经营系统，帮运营查库存、帮财务对账。',
 ];
 
 export interface CampaignMetric {
@@ -128,7 +117,7 @@ export interface ProjectModalData {
 
 export const projectModals: Record<ProjectModalKey, ProjectModalData> = {
   haina: {
-    title: '海纳艺术的经营看板',
+    title: '从抖音运营看板到跨境经营系统',
     desc: '我先为抖音运营接入了 34 个业务接口。后来做跨境经营系统，运营要查库存，财务要对账，我把两边都用到的指标放在同一处计算。',
     images: [{src: '/shots/抖音运营.jpg', caption: '早期项目 · 抖音运营看板'}],
     stats: [
@@ -212,7 +201,7 @@ export const projectModals: Record<ProjectModalKey, ProjectModalData> = {
   audit: {
     title: '智慧郑州二期信息化审计',
     desc: '我参与核查城管、消防等系统，逐项比对功能清单和线上运行记录。遇到差异，就用 SQL 查数据、回看日志。核查中共发现 30 多处功能缺失或不合规项。',
-    images: [{src: '/shots/审计项目.jpg', caption: '智慧郑州项目核查现场'}],
+    images: [{src: '/shots/审计项目.jpg', caption: '智慧郑州二期 · 核查记录与流程图'}],
     stats: [
       {label: '项目总造价', value: '8.8 亿元'},
       {label: '底稿采纳', value: '35 / 43 份'},
@@ -227,13 +216,17 @@ export const experiences = [
     year: '2026.01 — 今',
     pivot: '经营看板与自助查数',
     company: '海一云商 / 海纳艺术 · AI 产品经理',
-    desc: '我把推广费占比和投入产出比放到同一张看板上，按店铺提示异常。运营每天核算推广费从 2 小时缩短到 5 分钟。',
+    desc: '我把推广费占比和投入产出比放到同一张看板上，按店铺标出异常。',
+    result: '2 小时 → 5 分钟',
+    caption: '每天核算推广费的时间',
   },
   {
     year: '2024 — 2025',
     pivot: '语聊房与运营后台',
     company: '汇浪网络 · 软件项目经理',
-    desc: '我和团队调整了语聊房的麦位互动和主播匹配规则。《嘀哩语音》改版后，7 日留存率从 8% 升至 15%。同期交付了河南省邮政业教育平台。',
+    desc: '我和团队重新设计了《嘀哩语音》的麦位互动，调整了主播匹配规则。',
+    result: '8% → 15%',
+    caption: '改版前后的 7 日留存率',
     modal: 'social' as ProjectModalKey,
     modalLabel: '看语聊房界面',
   },
@@ -241,7 +234,9 @@ export const experiences = [
     year: '2023 — 2024',
     pivot: '智慧郑州二期审计',
     company: '中兴造价 · 信息化审计产品经理',
-    desc: '我把不同系统的核查项整理成一张表，用数据库记录和日志核实功能。提交的 43 份审计底稿中，35 份获采纳。',
+    desc: '我把各系统的核查项整理成表，逐项查数据库记录和日志，核实功能是否交付。',
+    result: '35 / 43 份',
+    caption: '获采纳的底稿数 / 提交总数',
     modal: 'audit' as ProjectModalKey,
     modalLabel: '看核查记录',
   },
@@ -249,7 +244,9 @@ export const experiences = [
     year: '2019 — 2023',
     pivot: '从游戏策划到产品经理',
     company: '塔姆网络 · 汪特文化 · 羲和网络',
-    desc: '我为《争做好网民》设计玩法和数值，超过 26 万人参与。还做过漫展票务、语音社交和风控系统。',
+    desc: '我为《争做好网民》设计玩法和数值，后来还做过漫展票务、语音社交和风控系统。',
+    result: '超过 26 万人',
+    caption: '参与《争做好网民》',
   },
 ];
 

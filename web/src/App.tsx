@@ -4,8 +4,6 @@ import {
   faces,
   navLinks,
   person,
-  press,
-  type LakehouseLayer,
   type ProjectModalKey,
 } from './content';
 import {FaceCanvas, type FaceActionSignal, type Mood} from './face/FaceCanvas';
@@ -13,7 +11,6 @@ import {useActiveSection, useFitHeadline, useReadingLabel, useScrolledPast, useT
 import {PortfolioSections} from './components/PortfolioSections';
 import {CareerVideo} from './components/CareerVideo';
 
-const ArchModal = lazy(() => import('./components/ArchModal').then((m) => ({default: m.ArchModal})));
 const HoloCardModal = lazy(() =>
   import('./components/HoloCardModal').then((m) => ({default: m.HoloCardModal})),
 );
@@ -38,7 +35,7 @@ const chapterFaces: Record<string, string> = {
   track: faces.l_left.src,
   collab: faces.base.src,
 };
-const SECTION_IDS = ['work', 'projects', 'track', 'collab'] as const;
+const SECTION_IDS = ['work', 'track', 'projects', 'collab'] as const;
 
 function Header({
   dark,
@@ -190,6 +187,18 @@ function FloatingCapsuleNav({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const update = () => {
+      const y = Math.max(0, window.scrollY);
+      if (Math.abs(y - last) < 36) return;
+      setAway(y > last && y > 680);
+      last = y;
+    };
+    window.addEventListener('scroll', update, {passive: true});
+    return () => window.removeEventListener('scroll', update);
+  }, []);
   const current = navLinks.find(link => link.sectionId === activeSection);
   const reading = useReadingLabel(activeSection);
   const label = open ? '导航' : reading || (activeSection === 'work' ? '海纳艺术' :
@@ -211,7 +220,7 @@ function FloatingCapsuleNav({
         }
       }}>
       <div className="depth" data-open={open} onClick={closeMenu} />
-      <nav aria-label="悬浮快捷导航" data-open={open} data-visible={visible}
+      <nav aria-label="悬浮快捷导航" data-open={open} data-visible={visible} data-away={away && !open}
         className="liquid-capsule capsule"
         onBlur={event => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
@@ -256,10 +265,8 @@ function FloatingCapsuleNav({
 }
 
 function HeroActions({
-  onOpenArch,
   onOpenWechat,
 }: {
-  onOpenArch: () => void;
   onOpenWechat: () => void;
 }) {
   const [cardTilt, setCardTilt] = useState({rx: 0, ry: 0, mx: 50, my: 50, on: false});
@@ -340,14 +347,12 @@ function HeroActions({
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onOpenArch}
+        <a href="#work"
           className="pressable group inline-flex h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-line-strong bg-field px-4 text-ui font-semibold text-ink hover:border-disc hover:text-accent"
         >
-          <span>看 5 层系统拆解</span>
-          <ArrowUpRightIcon className="size-3.5" />
-        </button>
+          <span>体验经营系统</span>
+          <ArrowDownIcon className="size-3.5" />
+        </a>
         <a
           href={person.resume}
           download={person.resumeFilename}
@@ -414,8 +419,7 @@ function MoodMeter({
 
 export default function App() {
   const [dark, toggle] = useTheme();
-  const [wechatOpen, setWechatOpen] = useState(false);
-  const [archLayerId, setArchLayerId] = useState<LakehouseLayer['id'] | null>(null);
+  const [wechatOpen, setWechatOpen] = useState<'front' | 'qr' | null>(null);
   const [projectKey, setProjectKey] = useState<ProjectModalKey | null>(null);
   const title = useFitHeadline<HTMLHeadingElement>();
   const stageRef = useRef<HTMLDivElement>(null);
@@ -437,20 +441,6 @@ export default function App() {
     setActionSignal((prev) => ({type: toSleep ? 'sleep' : 'wake', seq: (prev?.seq ?? 0) + 1}));
   }, []);
 
-  const handlePressClick = (action: (typeof press)[number]['action']) => {
-    if (action === 'arch') {
-      setArchLayerId('L5');
-    } else if (action === 'dshnotch' || action === 'skills' || action === 'audit') {
-      setProjectKey(action);
-    } else if (action === 'collab') {
-      document.getElementById('collab')?.scrollIntoView({behavior: 'smooth'});
-    } else if (action === 'mopet') {
-      window.open(person.mopet, '_blank', 'noopener,noreferrer');
-    } else if (action === 'shelf') {
-      window.open(person.shelf, '_blank', 'noopener,noreferrer');
-    }
-  };
-
   const sleepy = mood.face === 'x_sleepy';
   const showHint = !mood.pulls || sleepy;
 
@@ -461,12 +451,12 @@ export default function App() {
         activeSection={activeSection}
         dark={dark}
         onToggle={toggle}
-        onOpenWechat={() => setWechatOpen(true)}
+        onOpenWechat={() => setWechatOpen('qr')}
       />
 
       {/* First-screen Otis-style interactive stretchable-face Hero */}
       <div className="flex min-h-[100svh] flex-col overflow-x-clip">
-        <Header dark={dark} onToggle={toggle} onOpenWechat={() => setWechatOpen(true)} />
+        <Header dark={dark} onToggle={toggle} onOpenWechat={() => setWechatOpen('qr')} />
 
         <main className="home-hero relative isolate flex flex-1 flex-col px-[clamp(16px,2.4vw,36px)] pt-[clamp(20px,5vh,52px)] text-center">
           <h1
@@ -512,9 +502,9 @@ export default function App() {
             </div>
 
             <div className="hero-support-left relative z-10 max-w-[360px] space-y-2.5 md:pb-[clamp(20px,5vh,48px)] text-lede md:order-1">
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute">
+              <div className="inline-flex items-center gap-2 text-sm font-semibold text-accent">
                 <span className="live-dot size-1.5 rounded-full bg-disc text-disc" aria-hidden />
-                <span>{person.role}</span>
+                <span>{person.availability}</span>
               </div>
               {bio.map((b, i) => (
                 <p
@@ -534,8 +524,7 @@ export default function App() {
             <div className="hero-support-right relative z-10 flex flex-col-reverse gap-5 md:flex-col pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">
               <MoodMeter mood={mood} onNapToggle={handleNapToggle} />
               <HeroActions
-                onOpenArch={() => setArchLayerId('L5')}
-                onOpenWechat={() => setWechatOpen(true)}
+                onOpenWechat={() => setWechatOpen('front')}
               />
             </div>
           </div>
@@ -548,53 +537,22 @@ export default function App() {
           />
         </main>
 
-        <div className="hero-press relative z-10 border-t border-line px-[clamp(16px,2.4vw,36px)] py-4">
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2.5">
-            <ul className="flex flex-1 flex-wrap items-center justify-between gap-x-5 gap-y-2.5 text-mute">
-              <li className="text-[12px] font-semibold text-mute">做过的事</li>
-              {press.map((p) => (
-                <li key={p.name}>
-                  <button
-                    type="button"
-                    onClick={() => handlePressClick(p.action)}
-                    className={`group relative inline-flex cursor-pointer items-baseline text-wordmark transition-colors hover:text-ink ${p.font}`}
-                  >
-                    <span>{p.name}</span>
-                    <span className="pointer-events-none absolute -top-4 left-1/2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full bg-field px-1.5 py-0.5 font-mono text-[11px] font-semibold not-italic tracking-normal text-accent opacity-0 shadow-xs ring-1 ring-line transition-all duration-180 group-hover:translate-y-0 group-hover:opacity-100">
-                      {p.hint}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <a
-              href="#work"
-              className="group hidden items-center gap-1.5 border-l border-line pl-4 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute transition-colors hover:text-ink xl:inline-flex"
-            >
-              <span>项目详情</span>
-              <ArrowDownIcon className="size-3" />
-            </a>
-          </div>
-        </div>
+        <nav aria-label="主页章节" className="relative z-10 flex justify-center gap-7 border-t border-line text-sm font-semibold sm:gap-16 lg:hidden">
+          {navLinks.filter(link => link.sectionId).map(link =>
+            <a key={link.href} href={link.href} className="py-4 text-body hover:text-accent">{link.label}</a>
+          )}
+        </nav>
       </div>
 
       {/* Below-the-fold full portfolio sections */}
       <PortfolioSections
         onReturnHome={() => { returning.current = true; }}
-        onOpenArch={(id) => setArchLayerId(id ?? 'L5')}
         onOpenProject={(k) => setProjectKey(k)}
-        onOpenWechat={() => setWechatOpen(true)}
+        onOpenWechat={() => setWechatOpen('qr')}
       />
 
       <Suspense fallback={null}>
-        {wechatOpen && <HoloCardModal open={wechatOpen} onClose={() => setWechatOpen(false)} />}
-        {archLayerId !== null && (
-          <ArchModal
-            open={archLayerId !== null}
-            initialLayerId={archLayerId ?? 'L5'}
-            onClose={() => setArchLayerId(null)}
-          />
-        )}
+        {wechatOpen && <HoloCardModal open initialBack={wechatOpen === 'qr'} onClose={() => setWechatOpen(null)} />}
         {projectKey !== null && (
           <ProjectModal modalKey={projectKey} onClose={() => setProjectKey(null)} />
         )}
