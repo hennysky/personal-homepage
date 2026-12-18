@@ -55,7 +55,7 @@ export function ArchModal({
             >
               这套系统是怎么分 5 层搭起来的？
             </h1>
-            <p className="mt-1.5 text-[14.5px] leading-relaxed text-mute">
+            <p className="mt-1.5 text-[14.5px] leading-relaxed text-body">
               选一个真实使用场景看效果，也可以直接点左边任意一层看具体分工和取舍。
             </p>
           </div>
@@ -101,10 +101,10 @@ export function ArchModal({
           <div className="rounded-2xl border border-line bg-field p-4 md:px-6 md:py-5">
             <div className="grid gap-4 md:grid-cols-[1fr_1fr] md:gap-6">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 shrink-0 rounded-md bg-line px-2 py-0.5 text-[12px] font-semibold text-mute">
+                <span className="mt-0.5 shrink-0 rounded-md bg-line px-2 py-0.5 text-[12px] font-semibold text-body">
                   改之前
                 </span>
-                <span className="text-[14.5px] leading-relaxed font-medium text-mute line-through decoration-warn/70">
+                <span className="text-[14.5px] leading-relaxed font-medium text-body line-through decoration-warn/70">
                   {scenario.legacyLatency}
                 </span>
               </div>
@@ -244,7 +244,7 @@ export function ArchModal({
                     className="border-l-2 border-disc/60 pl-4 py-0.5"
                   >
                     <div className="text-[15.5px] font-bold text-ink">{node.title}</div>
-                    <p className="mt-1 text-[14px] leading-relaxed text-mute">{node.desc}</p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-body">{node.desc}</p>
                   </div>
                 ))}
               </div>

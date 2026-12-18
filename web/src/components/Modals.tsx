@@ -68,7 +68,7 @@ export function ProjectModal({
               </button>
             </div>
 
-            <p className="mt-5 text-[15.5px] leading-[1.75] text-mute">{data.desc}</p>
+            <p className="mt-5 text-[15.5px] leading-[1.75] text-body">{data.desc}</p>
 
             {/* Key Stats Strip */}
             {data.stats && data.stats.length > 0 && (

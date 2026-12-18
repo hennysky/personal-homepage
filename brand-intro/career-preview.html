@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>尹启钧 · 经历短片试播</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8ebf1;color:#12141b;font:14px system-ui}main{position:relative;margin:auto;max-width:1440px}img{width:100%;display:block}button{cursor:pointer;border:none;background:transparent;font:inherit}#play{position:absolute;left:2.36%;top:83.7%;width:16%;height:5.2%;display:flex;align-items:center;background:#e8ebf1;color:#2f4bf0;font-weight:600;gap:.6em;font-size:min(1.07vw,15.4px);padding:0}#play:before{content:'▶';display:grid;place-items:center;background:#2f4bf0;color:white;border-radius:50%;width:2.35em;height:2.35em;font-size:.8em}#play span{font:500 .86em monospace;color:#575968}#play:hover,#play:focus-visible{color:#141c99;text-decoration:underline}dialog{padding:0;border:0;background:transparent;width:min(94vw,960px,140vh);overflow:visible}dialog::backdrop{background:#07091bd9}video{width:100%;display:block;border-radius:14px;aspect-ratio:16/9;background:black}#close{position:absolute;right:0;bottom:100%;color:white;font-size:17px;padding:12px}footer{text-align:center;padding:16px 10px;color:#494d57;line-height:1.9}footer button{border-radius:24px;background:white;padding:5px 18px;margin:4px}footer button[aria-pressed=true]{background:#2f4bf0;color:white}footer p{margin:6px}@media(max-width:680px){main{max-width:390px}#play{left:4%;top:78.5%;width:58%;height:5.5%;font-size:min(3.85vw,15px)}}
+</style>
+<main><picture><source media="(max-width:680px)" srcset="../.archify/explainer-intro-20261218-090212/390.jpg"><img src="../.archify/explainer-intro-20261218-090212/1440.jpg" alt="主页入口预览"></picture><button id="play">看我的经历 <span>0:48</span></button></main>
+<footer><button data-n="48" aria-pressed="true">48 秒经历版 · 含 MCP</button><button data-n="15" aria-pressed="false">15 秒精简版</button><p>选择版本后，点击简介下方的「看我的经历」试播。其他区域为静态截图。</p></footer>
+<dialog aria-label="我的经历"><button id="close">关闭 ×</button><video controls playsinline></video></dialog>
+<script>
+const d=document.querySelector('dialog'),v=document.querySelector('video'),p=document.querySelector('#play'),options=document.querySelectorAll('[data-n]')
+let n='48'
+options.forEach(b=>b.onclick=()=>{n=b.dataset.n;options.forEach(o=>o.setAttribute('aria-pressed',String(o===b)));p.querySelector('span').textContent='0:'+n;p.focus()})
+p.onclick=()=>{d.showModal();v.src='Ethan-'+n+'s.mp4';v.play().catch(()=>{})}
+document.querySelector('#close').onclick=()=>d.close()
+d.onclick=e=>{if(e.target===d)d.close()}
+d.onclose=()=>{v.pause();v.removeAttribute('src');v.load();p.focus({preventScroll:true})}
+</script></html>

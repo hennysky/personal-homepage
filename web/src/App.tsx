@@ -11,6 +11,7 @@ import {
 import {FaceCanvas, type FaceActionSignal, type Mood} from './face/FaceCanvas';
 import {useActiveSection, useFitHeadline, useScrolledPast, useTheme} from './hooks';
 import {PortfolioSections} from './components/PortfolioSections';
+import {CareerVideo} from './components/CareerVideo';
 
 const ArchModal = lazy(() => import('./components/ArchModal').then((m) => ({default: m.ArchModal})));
 const HoloCardModal = lazy(() =>
@@ -147,7 +148,7 @@ function Header({
           aria-label="复制邮箱"
           title={copied ? `已复制邮箱：${person.email}` : `复制邮箱 (${person.email})`}
           className={`pressable relative flex h-9 cursor-pointer items-center justify-center rounded-full hover:bg-line ${
-            copied ? 'gap-1 bg-line px-3 text-disc' : 'w-9 text-ink'
+            copied ? 'gap-1 bg-line px-3 text-accent-on-tint' : 'w-9 text-ink'
           }`}
         >
           {copied ? (
@@ -371,7 +372,7 @@ function MoodMeter({
             onClick={() => onNapToggle(!sleepy)}
             className={`pressable cursor-pointer rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-[0.03em] ${
               sleepy
-                ? 'border-disc/40 bg-disc/10 text-disc'
+                ? 'border-disc/40 bg-disc/10 text-accent-on-tint'
                 : 'border-line bg-field/80 text-mute hover:border-ink/40 hover:text-ink'
             }`}
             title={sleepy ? '点击戳醒他' : '发呆 10 秒也会自动打盹，点此立即体验'}
@@ -513,12 +514,13 @@ export default function App() {
                   className={
                     i === 0
                       ? 'font-display text-[1.28em] font-bold tracking-[-0.02em] text-ink'
-                      : 'text-mute'
+                      : 'text-body'
                   }
                 >
                   {b}
                 </p>
               ))}
+              <CareerVideo src={person.careerVideo} />
             </div>
 
             <div className="hero-support-right relative z-10 flex flex-col-reverse gap-5 md:flex-col pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">

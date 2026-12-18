@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>短片入口预览</title>
+<style>
+body{margin:0;background:#e8ebf1;font:14px system-ui}main{position:relative;margin:auto;max-width:1440px}img{width:100%;display:block}button{cursor:pointer;border:none;background:transparent}#play{position:absolute;left:2.39%;top:83.77%;width:11%;height:5%}#play:hover,#play:focus-visible{outline:2px solid #2f4bf0;border-radius:30px}dialog{padding:0;border:0;background:transparent;width:min(94vw,960px);overflow:visible}dialog::backdrop{background:#07091bcc}video{width:100%;display:block;border-radius:14px;aspect-ratio:16/9;background:black}#close{position:absolute;right:0;bottom:100%;color:white;font-size:17px;padding:12px}footer{text-align:center;padding:20px;color:#494d57}@media(max-width:680px){main{max-width:390px}#play{left:4%;top:78.6%;width:42%;height:5.3%}}
+</style>
+<main><picture><source media="(max-width:680px)" srcset="390.jpg"><img src="1440.jpg" alt="主页首屏预览"></picture><button id="play" aria-label="看我的短片 15 秒"></button></main>
+<footer>位置预览 · 点击蓝色「看我的短片」试播 · 其他区域为静态截图　<a href="intro.html">查看接入方案</a></footer>
+<dialog aria-label="Ethan 的短片"><button id="close">关闭 ×</button><video controls playsinline></video></dialog>
+<script>
+const d=document.querySelector('dialog'),v=document.querySelector('video'),p=document.querySelector('#play')
+p.onclick=()=>{d.showModal();v.src='../../brand-intro/Ethan.mp4';v.play().catch(()=>{})}
+document.querySelector('#close').onclick=()=>d.close()
+d.onclick=e=>{if(e.target===d)d.close()}
+d.onclose=()=>{v.pause();v.removeAttribute('src');v.load();p.focus({preventScroll:true})}
+</script></html>

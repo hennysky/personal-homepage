@@ -193,6 +193,7 @@ export class FaceEngine {
   private last = 0;
   private disposed = false;
   private discColor: [number, number, number];
+  private targetDiscColor: [number, number, number];
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -206,6 +207,7 @@ export class FaceEngine {
     this.images = images;
     this.baseKey = this.texA = this.texB = base;
     this.discColor = [1, 3, 5].map((i) => parseInt(discColor.slice(i, i + 2), 16) / 255) as [number, number, number];
+    this.targetDiscColor = [...this.discColor];
 
     this.face = compile(gl, faceVert, faceFrag);
     this.disc = compile(gl, discVert, discFrag);
@@ -322,6 +324,10 @@ export class FaceEngine {
     if (this.mix >= 0.5) this.texA = this.texB;
     this.texB = key;
     this.mix = 0;
+  }
+
+  setDiscColor(hex: string) {
+    this.targetDiscColor = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
   }
 
   /** Displacement of a rest UV point from all slots, in px. */
@@ -472,6 +478,11 @@ export class FaceEngine {
     if (this.mix < 1) {
       this.mix = Math.min(1, this.mix + dt / FADE);
       if (this.mix >= 1) this.texA = this.texB;
+    }
+
+    const colorStep = Math.min(1, dt * 8);
+    for (let i = 0; i < 3; i++) {
+      this.discColor[i] += (this.targetDiscColor[i] - this.discColor[i]) * colorStep;
     }
   }
 

@@ -11,6 +11,7 @@ export const person = {
   github: 'https://github.com/hennysky',
   mopet: 'https://yinqijun.com/mopet/',
   shelf: 'https://yinqijun.com/shelf/',
+  careerVideo: '/ethan-career-48s.mp4',
   resume: '/yinqijun-resume.pdf',
   resumeFilename: '尹启钧-AI产品经理与FDE-简历.pdf',
   wechatQr: '/wechat-qr.jpg',
