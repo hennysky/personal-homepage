@@ -29,6 +29,7 @@ function isOutsideRect(e: PointerEvent, el: HTMLElement): boolean {
 export interface NativeDialogProps {
   open: boolean;
   onClose: () => void;
+  transition?: (dialog: HTMLDialogElement, closing: boolean) => Animation | undefined;
   labelledBy?: string;
   ariaLabel?: string;
   className?: string;
@@ -44,6 +45,7 @@ export interface NativeDialogProps {
 export function NativeDialog({
   open,
   onClose,
+  transition,
   labelledBy,
   ariaLabel,
   className = '',
@@ -58,7 +60,11 @@ export function NativeDialog({
     const dialog = dialogRef.current;
     if (!dialog || !dialog.open || closingRef.current) return;
 
-    if (!supportsTopLayerExit()) {
+    if (transition) {
+      closingRef.current = true;
+      await transition(dialog, true)?.finished.catch(() => {});
+      closingRef.current = false;
+    } else if (!supportsTopLayerExit()) {
       closingRef.current = true;
       dialog.setAttribute('data-closing', '');
       const animations = dialog.getAnimations({subtree: true});
@@ -75,7 +81,7 @@ export function NativeDialog({
     if (dialog.open) {
       dialog.close();
     }
-  }, []);
+  }, [transition]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -86,18 +92,19 @@ export function NativeDialog({
       closingRef.current = false;
       if (!dialog.open) {
         dialog.showModal();
+        transition?.(dialog, false);
       }
     } else if (dialog.open) {
       void animatedClose();
     }
-  }, [open, animatedClose]);
+  }, [open, animatedClose, transition]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
     const handleCancel = (e: Event) => {
-      if (!supportsTopLayerExit()) {
+      if (transition || !supportsTopLayerExit()) {
         e.preventDefault();
         void animatedClose();
       }
@@ -140,7 +147,7 @@ export function NativeDialog({
         dialog.removeEventListener('pointerup', handlePointerUp);
       }
     };
-  }, [animatedClose]);
+  }, [animatedClose, transition]);
 
   const dialogExtraProps = {closedby: 'any'} as Record<string, string>;
 

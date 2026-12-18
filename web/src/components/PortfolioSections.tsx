@@ -17,10 +17,11 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CheckIcon,
-  FlipIcon,
   MailIcon,
   WeChatIcon,
 } from './Icons';
+
+import {CareerVideo} from './CareerVideo';
 
 const LakehouseMotionFilm = lazy(() =>
   import('./LakehouseMotionFilm').then((m) => ({default: m.LakehouseMotionFilm})),
@@ -67,7 +68,7 @@ function MetricColumn({metric, active, index}: {metric: CampaignMetric; active: 
         {metric.id !== 'finance-audit' ? (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 text-[11px] text-mute">
-              <span className="w-11 shrink-0">改之前</span>
+              <span className="w-11 shrink-0">改造前</span><span className="w-16 tabular-nums">{metric.beforeLabel}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                 <div
                   className="h-full origin-left rounded-full bg-ink/25 transition-transform duration-700"
@@ -79,7 +80,7 @@ function MetricColumn({metric, active, index}: {metric: CampaignMetric; active: 
               </div>
             </div>
             <div className="flex items-center gap-2 text-[11px]">
-              <span className="w-11 shrink-0 font-semibold text-accent">改之后</span>
+              <span className="w-11 shrink-0 font-semibold text-accent">改造后</span><span className="w-16 tabular-nums">{metric.afterLabel}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-line">
                 <div
                   className={`h-full origin-left rounded-full transition-transform duration-700 delay-150 ${
@@ -120,7 +121,7 @@ function MoPetParallaxCard() {
 
   return (
     <a
-      href={person.mopet}
+      data-caption="捏捏宠" href={person.mopet}
       target="_blank"
       rel="noreferrer"
       onPointerMove={handleMove}
@@ -203,7 +204,7 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
 
   return (
     <div
-      onMouseEnter={() => setExpanded(true)}
+      data-caption="DSHNotch" onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       className="group relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[26px] bg-raised p-6 md:p-7 lg:col-span-5"
     >
@@ -216,7 +217,7 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
           onClick={onOpen}
           className="pressable inline-flex cursor-pointer items-center gap-1 text-[12px] font-semibold text-accent hover:underline"
         >
-          <span>看 3 张真图</span>
+          <span>查看 3 张截图</span>
           <ArrowRightIcon className="size-3.5" />
         </button>
       </div>
@@ -271,17 +272,17 @@ function DshNotchInteractiveCard({onOpen}: {onOpen: () => void}) {
         </div>
 
         <div className="mt-3 flex items-center justify-between px-1 text-[11px] text-white/50">
-          <span>悬停或点刘海展开余额</span>
+          <span>悬停或点按查看余额</span>
           <span>免费开源</span>
         </div>
       </div>
 
       <div>
         <h3 className="font-display text-[22px] font-black tracking-[-0.02em] text-ink">
-          DSHNotch 电脑桌面小助手
+          DSHNotch · AI 用量日历
         </h3>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
-          苹果与 Windows 原生双端开发，轻巧省内存；顶部刘海随时看余额、花销日历，任务跑完弹窗提醒。
+          我把余额放在屏幕顶部，点开就能查每天的费用。后台任务结束时，Mac 和 Windows 都会弹出通知。
         </p>
       </div>
     </div>
@@ -325,7 +326,6 @@ export function PortfolioSections({
   }, []);
 
   const [workRef, workVisible] = useInViewOnce<HTMLElement>();
-  const [flippedRule, setFlippedRule] = useState<Record<string, boolean>>({});
   const [selectedIntent, setSelectedIntent] = useState<string>(collabTiers[0].id);
   const [copiedBottom, setCopiedBottom] = useState(false);
 
@@ -356,21 +356,21 @@ export function PortfolioSections({
           <div className="section-index">
             <span className="flex items-center gap-2">
               <span className="font-mono font-bold text-accent">01</span>
-              <span>生产实践 · 海纳艺术 2026</span>
+              <span>海纳艺术 · 2026</span>
             </span>
-            <span className="font-mono">31 模块经营系统</span>
+            <span className="font-mono">经营系统 · 31 个模块</span>
           </div>
 
           {/* Editorial Widescreen Header */}
-          <div className="mt-7 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <div className="max-w-[660px]">
+          <div className="mt-7 flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
+            <div className="max-w-[610px]">
               <h2 className="font-display text-[clamp(26px,3.2vw,44px)] leading-[1.12] font-black tracking-[-0.03em]">
-                一个人改造经营中台，
+                同一台服务器，
                 <br />
-                从磁盘占用 94% 开始。
+                每天采集少用 225 分钟
               </h2>
               <p className="mt-3.5 text-[15px] leading-relaxed text-body">
-                采集跑了 4 小时还会超时，财务对账也有差额。我把在海纳艺术解决这些问题的过程拆成了四步。
+                当时磁盘已经用了 94%。我把历史明细单独存放，日常只更新有变化的记录。切换后，再用原始订单核对财务报表。
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -379,7 +379,7 @@ export function PortfolioSections({
                 onClick={() => onOpenArch('L5')}
                 className="pressable group inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full bg-disc px-5 text-ui font-semibold text-white hover:brightness-110"
               >
-                <span>看 5 层怎么搭的</span>
+                <span>查看五层架构</span>
                 <ArrowUpRightIcon className="size-3.5" />
               </button>
               <button
@@ -390,6 +390,7 @@ export function PortfolioSections({
                 <span>查看看板截图</span>
                 <ArrowUpRightIcon className="size-3.5" />
               </button>
+              <CareerVideo src={person.inventoryVideo} label="20 秒看库存查询" title="运营如何通过 MCP 查询库存" />
             </div>
           </div>
 
@@ -414,7 +415,7 @@ export function PortfolioSections({
           {/* Quick-jump 5-layer strip */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <span className="text-[12.5px] text-mute">
-              想细看哪一层？点一下直接展开说明：
+              按层查看设计和取舍
             </span>
             <div className="flex flex-wrap gap-2">
               {lakehouseLayers.map((layer) => (
@@ -434,7 +435,7 @@ export function PortfolioSections({
       </section>
 
       {/* =====================================================================
-          02 · 我给自己做的工具：非对称空间 Bento 画廊（2.5D 视差 + 动态刘海）
+          02 · 我自己也在用的工具：非对称空间 Bento 画廊（2.5D 视差 + 动态刘海）
          ===================================================================== */}
       <section
         id="projects"
@@ -452,10 +453,10 @@ export function PortfolioSections({
           <div className="mt-6 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
               <h2 className="font-display text-[clamp(28px,3.2vw,42px)] leading-[1.12] font-black tracking-[-0.03em]">
-                我给自己做的工具
+                我自己也在用的工具
               </h2>
               <p className="mt-2 max-w-[540px] text-[15px] text-body">
-                从 Mac 刘海里的日历，到陪我工作的桌面宠物，都源于我每天遇到的小麻烦。
+                有的帮我查用量、选商品、读行业消息。捏捏宠就简单多了，工作间隙捏两下。
               </p>
             </div>
 
@@ -472,19 +473,19 @@ export function PortfolioSections({
             {/* Lower Row Card 3 (4 cols): 15+ AI Skills */}
             <button
               type="button"
-              onClick={() => onOpenProject('skills')}
+              data-caption="AI 工具集" onClick={() => onOpenProject('skills')}
               className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] bg-raised p-6 text-left lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between text-[11.5px] font-semibold text-accent">
-                  <span>开源效率工具包</span>
+                  <span>GitHub · 开源</span>
                   <ArrowRightIcon className="size-3.5" />
                 </div>
                 <h3 className="mt-2.5 font-display text-[19px] font-bold tracking-[-0.015em] text-ink">
-                  15+ 个自己攒的 AI 小工具
+                  15+ 个 AI 工具
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
-                  把每天重复干、或者 AI 容易出错的步骤封装成顺手工具，涵盖自动选品、采数、视频转笔记等。
+                  商品标题和图片有时对不上。我给选品助手加了看图核对这一步，也把采集数据、整理讲义的工具放在一起。
                 </p>
               </div>
               <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4 text-[11px]">
@@ -498,7 +499,7 @@ export function PortfolioSections({
 
             {/* Lower Row Card 4 (4 cols): Personal Book Shelf */}
             <a
-              href={person.shelf}
+              data-caption="个人书架" href={person.shelf}
               target="_blank"
               rel="noreferrer"
               className="pressable group flex flex-col justify-between rounded-[24px] bg-raised p-6 text-left lg:col-span-4"
@@ -509,10 +510,10 @@ export function PortfolioSections({
                   <ArrowUpRightIcon className="size-3.5" />
                 </div>
                 <h3 className="mt-2.5 font-display text-[19px] font-bold tracking-[-0.015em] text-ink">
-                  我的个人书柜
+                  我的书架
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
-                  跨行七年，我反复翻过的那些书，聊产品、数据，也聊怎么做事。
+                  从土木转到产品后，我常翻的几本书。有些讲数据，有些讲怎么做决定。
                 </p>
               </div>
               {/* Stylized mini bookshelf spine bar */}
@@ -541,19 +542,19 @@ export function PortfolioSections({
             {/* Lower Row Card 5 (4 cols): Cross-border Daily Intelligence Pipeline */}
             <button
               type="button"
-              onClick={() => onOpenProject('briefing')}
+              data-caption="每日情报" onClick={() => onOpenProject('briefing')}
               className="pressable group flex cursor-pointer flex-col justify-between rounded-[24px] bg-raised p-6 text-left lg:col-span-4"
             >
               <div>
                 <div className="flex items-center justify-between text-[11.5px] font-semibold text-accent">
-                  <span>每天自动跑</span>
+                  <span>飞书 · 每日推送</span>
                   <ArrowRightIcon className="size-3.5" />
                 </div>
                 <h3 className="mt-2.5 font-display text-[19px] font-bold tracking-[-0.015em] text-ink">
-                  跨境热点 · 装饰画行业早报
+                  跨境电商 · 装饰画早报
                 </h3>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-body">
-                  每天定时扫完 14 个头部行业账号，把事实和传闻分开整理，直接发到飞书群里看。
+                  每天汇总 14 个行业账号的更新，合并重复报道，把待核实的消息单列出来，再发到飞书群。
                 </p>
               </div>
               {/* Mini 3-node pipeline flow visual */}
@@ -563,7 +564,7 @@ export function PortfolioSections({
                 </span>
                 <span className="text-accent">→</span>
                 <span className="rounded-full border border-disc/25 bg-field px-2.5 py-1 text-accent">
-                  去水分核实
+                  合并重复报道
                 </span>
                 <span className="text-accent">→</span>
                 <span className="rounded-full border border-line bg-page px-2.5 py-1 text-ink">
@@ -576,7 +577,7 @@ export function PortfolioSections({
       </section>
 
       {/* =====================================================================
-          03 · 7 年跨界履历（横向 4 阶段跃迁轨道） + 反糊弄三条铁律（3 列互动翻转卡）
+          03 · 7 年跨界履历（横向 4 阶段跃迁轨道） + 项目决策
          ===================================================================== */}
       <section
         id="track"
@@ -593,10 +594,10 @@ export function PortfolioSections({
 
           <div className="mt-7 flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <h2 className="font-display text-[clamp(26px,3.2vw,42px)] leading-[1.14] font-black tracking-[-0.03em]">
-              6 家公司，3 次跨界。
+              从土木工程到产品经理
             </h2>
             <span className="font-mono text-[11.5px] text-mute">
-              土木工程 → 社交与政务审计 → AI 产品与经营系统
+              我做过游戏和语音社交，也参与过政务审计。现在主要做跨境电商的经营系统。
             </span>
           </div>
 
@@ -609,7 +610,7 @@ export function PortfolioSections({
               const [org, role] = parts.length === 2 ? parts : [exp.company, ''];
 
               return (
-                <div key={exp.company} className="career-step flex flex-col" style={{'--step': idx} as React.CSSProperties}>
+                <div key={exp.company} data-caption={exp.year.replace(/ +/g, '')} className="career-step flex flex-col" style={{'--step': idx} as React.CSSProperties}>
                   {/* Dedicated Timeline Rail above each card (dot & connector dead-center aligned) */}
                   <div className="mb-3 flex items-center gap-2.5">
                     <span
@@ -668,58 +669,23 @@ export function PortfolioSections({
             })}
           </div>
 
-          {/* 3-Column Interactive Field Rules Deck */}
-          <div className="mt-14 border-t border-line pt-12">
-            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-              <div>
-                <div className="text-[12px] font-semibold text-accent">
-                  做事规矩 · 用 AI 干活的三条底线
-                </div>
-                <h3 className="mt-1.5 font-display text-[22px] font-black tracking-[-0.02em] sm:text-[26px]">
-                  我不写代码，<br className="sm:hidden" />怎么敢让 AI 动<span className="whitespace-nowrap"><span className="marker">线上系统</span>？</span>
-                </h3>
-              </div>
-            </div>
-
+          <div id="decisions" className="mt-14 scroll-mt-24 border-t border-line pt-12">
+            <div className="text-[12px] font-semibold text-accent">经营系统 · 项目复盘</div>
+            <h3 className="mt-1.5 font-display text-[22px] font-bold tracking-[-0.02em] sm:text-[26px]">
+              我在经营系统里做的三个决定
+            </h3>
             <div className="mt-6 grid gap-5 md:grid-cols-3">
-              {workRules.map((rule) => {
-                const showIncident = Boolean(flippedRule[rule.num]);
-                return (
-                  <div
-                    key={rule.num}
-                    className={`flex min-h-[220px] flex-col justify-between rounded-2xl border p-6 transition-colors ${
-                      showIncident
-                        ? 'border-sun/60 bg-field'
-                        : 'border-transparent bg-field/70'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between text-[11.5px] font-bold">
-                        <span className={showIncident ? 'text-sun-ink' : 'text-accent'}>
-                          {rule.num} · {showIncident ? '真实经历' : rule.short}
-                        </span>
-                      </div>
-                      <h4 className="mt-2.5 font-display text-[17px] leading-snug font-bold text-ink">
-                        {rule.title}
-                      </h4>
-                      <p className="mt-2.5 text-[13.5px] leading-relaxed text-body">
-                        {showIncident ? rule.incident : rule.body}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setFlippedRule((prev) => ({...prev, [rule.num]: !prev[rule.num]}))
-                      }
-                      className="pressable mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-line bg-page px-3 py-1 text-[11.5px] font-semibold text-ink hover:border-ink"
-                    >
-                      <FlipIcon className="size-3" />
-                      <span>{showIncident ? '切回规矩正文' : '看背后真实经历'}</span>
-                    </button>
-                  </div>
-                );
-              })}
+              {workRules.map((rule) => (
+                <article key={rule.stage} className="flex flex-col rounded-2xl bg-field/70 p-6">
+                  <span className="text-xs font-semibold text-accent">{rule.stage}</span>
+                  <h4 className="mt-2.5 text-[17px] leading-snug font-bold">{rule.title}</h4>
+                  <p className="mt-2.5 grow text-sm leading-relaxed text-body">{rule.body}</p>
+                  <p className="mt-6 text-xs leading-relaxed text-body">
+                    <strong className="mb-1 block text-2xl font-semibold tracking-tight text-accent tabular-nums">{rule.metric}</strong>
+                    {rule.caption}
+                  </p>
+                </article>
+              ))}
             </div>
           </div>
         </div>
@@ -742,10 +708,10 @@ export function PortfolioSections({
           </div>
 
           <h2 className="mt-6 font-display text-[clamp(28px,3.6vw,44px)] leading-[1.14] font-black tracking-[-0.03em]">
-            有难题，<span className="marker">一起拆</span>。
+            全职远程与<span className="marker">项目合作</span>
           </h2>
           <p className="mt-4 max-w-[620px] text-[15.5px] leading-relaxed text-body">
-            可以从一张对不上的报表、一个反复手工操作的流程聊起。我在郑州，也可以远程合作。
+            我在郑州，优先考虑全职远程。如果你想把手工报表做成系统，或查清一笔账为什么对不上，也可以单独聊。
           </p>
 
           {/* Asymmetric 1 + 2 Editorial Layout */}
@@ -830,7 +796,7 @@ export function PortfolioSections({
             <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-[18px] font-bold">直接发起沟通</span>
+                  <span className="font-display text-[18px] font-bold">想聊哪一类？</span>
                   <div className="flex flex-wrap gap-1.5">
                     {collabTiers.map((t) => (
                       <button
@@ -849,7 +815,7 @@ export function PortfolioSections({
                   </div>
                 </div>
                 <p className="mt-1.5 text-[13.5px] text-body">
-                  {collabTiers.find((t) => t.id === selectedIntent)?.emailPrompt} — 发一段现状描述就行，当天回复。
+                  {collabTiers.find((t) => t.id === selectedIntent)?.emailPrompt} 我会在当天回复。
                 </p>
               </div>
 

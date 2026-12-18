@@ -1,12 +1,43 @@
-import {useRef, useState} from 'react';
+import {useCallback, useRef, useState} from 'react';
 import {CloseIcon} from './Icons';
 import {NativeDialog} from './NativeDialog';
 
-export function CareerVideo({src}: {src: string}) {
+type VideoProps = {
+  src: string;
+  label?: string;
+  title?: string;
+  seconds?: number;
+};
+
+export function CareerVideo({src, label = '看我的经历', title = '尹启钧的产品经历', seconds}: VideoProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const dot = useRef<HTMLSpanElement>(null);
+  const motion = useRef<Animation | null>(null);
+  const transition = useCallback((dialog: HTMLDialogElement, closing: boolean) => {
+    if (closing) player.current?.pause();
+    const start = dot.current?.getBoundingClientRect();
+    if (!start || !dialog.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const previous = motion.current;
+    const current = previous?.playState === 'running' ? getComputedStyle(dialog).transform : 'none';
+    previous?.cancel();
+    const end = dialog.getBoundingClientRect();
+    const x = start.x + start.width / 2 - end.x - end.width / 2;
+    const y = start.y + start.height / 2 - end.y - end.height / 2;
+    const origin = {transform: `translate(${x}px,${y}px) scale(${start.width/end.width},${start.height/end.height})`, opacity: .3};
+    const frame = player.current?.parentElement;
+    frame?.animate(
+      [{borderRadius: '50%'}, {borderRadius: '16px'}],
+      {duration: closing ? 230 : 260, direction: closing ? 'reverse' : 'normal', easing: 'ease-out'},
+    );
+    motion.current = dialog.animate(closing ? [{transform: current, opacity: 1}, origin] : [
+      origin, {transform: 'scale(1.012)', opacity: 1, offset: .8}, {transform: 'none', opacity: 1},
+    ], {duration: closing ? 230 : 420, easing: closing ? 'cubic-bezier(.55,0,.9,.54)' : 'cubic-bezier(.2,.8,.24,1)'});
+    return motion.current;
+  }, []);
 
   function play() {
     const video = player.current;
@@ -37,37 +68,38 @@ export function CareerVideo({src}: {src: string}) {
         ref={trigger}
         type="button"
         aria-haspopup="dialog"
-        aria-label="看我的经历，48 秒"
+        aria-label={seconds ? label + "，" + seconds + " 秒" : label}
         onClick={play}
         className="pressable group flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full text-[15px] font-semibold text-accent"
       >
-        <span className="grid size-7 place-items-center rounded-full bg-disc text-white transition-transform group-hover:scale-105">
+        <span ref={dot} className="grid size-7 place-items-center rounded-full bg-disc text-white transition-transform group-hover:scale-105">
           <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden>
             <path d="M4 2.5a.8.8 0 0 1 1.2-.7l9 5.5a.8.8 0 0 1 0 1.4l-9 5.5a.8.8 0 0 1-1.2-.7z" />
           </svg>
         </span>
-        看我的经历
-        <span className="font-mono text-[13px] font-medium text-body">0:48</span>
+        {label}
+        {seconds && <span className="font-mono text-[13px] font-medium text-body">0:{seconds}</span>}
       </button>
       <NativeDialog
         open={open}
+        transition={transition}
         onClose={close}
-        ariaLabel="尹启钧的产品经历"
+        ariaLabel={title}
         className="career-video w-[min(960px,94vw,140svh)]"
       >
         <div className="flex justify-end">
           <button
             type="button"
-            onClick={event => event.currentTarget.closest('dialog')?.close()}
+            onClick={() => setOpen(false)}
             className="flex h-11 cursor-pointer items-center gap-1.5 px-2 text-sm font-medium text-white"
           >
             关闭 <CloseIcon />
           </button>
         </div>
-        <div className="relative overflow-hidden rounded-2xl bg-black shadow-2xl">
+        <div className="relative overflow-hidden rounded-2xl bg-disc shadow-2xl">
           <video
             ref={player}
-            aria-label="从土木转行到用 AI 做经营系统"
+            aria-label={title}
             className="block aspect-video w-full"
             controls
             playsInline

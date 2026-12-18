@@ -1,102 +1,79 @@
-import {lakehouseLayers} from '../content';
+import {useRef, type PointerEvent} from 'react';
+import {lakehouseLayers, type LakehouseLayer} from '../content';
 
-export function LakehouseGlassStack({
-  selectedId,
-  onSelect,
-}: {
-  selectedId: string;
-  onSelect: (id: string) => void;
+type LayerId = LakehouseLayer['id'];
+const symbols = [
+  'M4 5h24v17H4z M10 27h12 M16 22v5 M9 11h14 M9 16h7',
+  'M16 2l11 4v9q-1 10-11 15Q6 25 5 15V6z M11 15l4 4 7-8',
+  'M4 8h24m-6-6 6 6-6 6M28 23H4l6-6M4 23l6 6',
+  'M5 26V16h4v10z M14 26V8h4v18z M23 26V3h4v23z',
+  'M5 8C5 1 27 1 27 8S5 15 5 8V24C5 31 27 31 27 24V8 M5 16C5 23 27 23 27 16',
+];
+
+export function LakehouseGlassStack({selectedId, onSelect, path, signal, status}: {
+  selectedId: LayerId;
+  onSelect: (id: LayerId) => void;
+  path: LayerId[];
+  signal?: LayerId;
+  status?: string;
 }) {
-  // Display L1 on top, L5 at bottom
-  const layersTopToBottom = lakehouseLayers;
-
+  const drag = useRef<{id: number; y: number; moved: boolean} | null>(null);
+  const stack = useRef<HTMLDivElement>(null);
+  function spread(event: PointerEvent<HTMLButtonElement>) {
+    const origin = drag.current;
+    if (!origin || origin.id !== event.pointerId) return;
+    const dy = event.clientY - origin.y;
+    if (Math.abs(dy) < 4 && !origin.moved) return;
+    origin.moved = true;
+    const root = stack.current!;
+    root.dataset.dragging = 'true';
+    root.querySelectorAll<HTMLElement>('.stack-row').forEach((row, i) => {
+      row.style.transform = 'translateY(' + (i - 2) * 18 * Math.tanh(dy / 70) + 'px)';
+    });
+  }
+  function release(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerId !== drag.current?.id) return;
+    const root = stack.current!;
+    if (!drag.current.moved) {
+      drag.current = null;
+      return;
+    }
+    root.dataset.unfolded = 'true';
+    delete root.dataset.dragging;
+    root.querySelectorAll<HTMLElement>('.stack-row').forEach(row => row.style.removeProperty('transform'));
+    // Ignore the synthetic click that follows a drag.
+    event.currentTarget.dataset.dragged = 'true';
+    drag.current = null;
+  }
   return (
-    <div className="relative flex flex-col items-center justify-center py-4">
-      {/* Desktop 3D Isometric Glass Stack */}
-      <div
-        className="relative hidden h-[330px] w-full max-w-[300px] items-center justify-center sm:flex"
-        style={{perspective: '1050px'}}
-      >
-        <div
-          className="relative h-[168px] w-[228px]"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: 'rotateX(52deg) rotateZ(-28deg)',
-          }}
-        >
-          {layersTopToBottom.map((layer, idx) => {
-            // idx 0 = L1 (highest Z), idx 4 = L5 (lowest Z)
-            const reverseIdx = layersTopToBottom.length - 1 - idx;
-            const isActive = layer.id === selectedId;
-            const baseZ = (reverseIdx - 2) * 44;
-            const lift = isActive ? 14 : 0;
-
-            return (
-              <button
-                key={layer.id}
-                type="button"
-                onClick={() => onSelect(layer.id)}
-                style={{
-                  transform: `translateZ(${baseZ + lift}px)`,
-                  transformStyle: 'preserve-3d',
-                }}
-                className={`group absolute inset-0 flex cursor-pointer flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-300 ${
-                  isActive
-                    ? 'border-white/75 bg-disc/90 text-white shadow-[0_20px_40px_rgba(47,75,240,0.34)]'
-                    : 'border-line bg-page/82 text-ink shadow-[0_12px_24px_rgba(18,20,27,0.1)] backdrop-blur-md hover:border-disc/50 hover:bg-page/95'
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`font-mono text-[10px] font-bold tracking-wider ${
-                      isActive ? 'text-white/85' : 'text-disc'
-                    }`}
-                  >
-                    {layer.code}
-                  </span>
-                  <span
-                    className={`size-2 rounded-full ${
-                      isActive ? 'bg-sun shadow-[0_0_8px_rgba(242,179,27,0.9)]' : 'bg-line'
-                    }`}
-                  />
-                </div>
-                <div>
-                  <div className="font-display text-[15px] font-bold leading-tight">{layer.name}</div>
-                  <div
-                    className={`mt-0.5 truncate font-mono text-[10px] ${
-                      isActive ? 'text-white/80' : 'text-mute'
-                    }`}
-                  >
-                    {layer.nodes.map((n) => n.title).join(' · ')}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+    <div className="stack-stage">
+      <div ref={stack} className="stack-rows" role="group" aria-label="五层架构，点选查看分工">
+        {lakehouseLayers.map((layer, i) => (
+          <button key={layer.id} className="stack-row" type="button"
+            aria-pressed={layer.id === selectedId}
+            data-lit={layer.id === (signal ?? selectedId)}
+            data-path={path.includes(layer.id)}
+            onPointerDown={event => {
+              if (!event.isPrimary || event.button !== 0) return;
+              delete event.currentTarget.dataset.dragged;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              drag.current = {id: event.pointerId, y: event.clientY, moved: false};
+            }}
+            onPointerMove={spread} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
+            onClick={event => {
+              if (!event.detail || !event.currentTarget.dataset.dragged) onSelect(layer.id);
+            }}>
+            <span className="plate" aria-hidden>
+              <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round">
+                <path d={symbols[i]} />
+              </svg>
+              <i/><i/><i/>
+            </span>
+            <span className="layer-label"><b>{layer.id}</b>{layer.name.split('（')[0]}</span>
+          </button>
+        ))}
       </div>
-
-      {/* Compact horizontal pills below 3D stack (also serves as mobile selector) */}
-      <div className="mt-2 flex w-full flex-wrap justify-center gap-1.5 sm:mt-4">
-        {layersTopToBottom.map((layer) => {
-          const active = layer.id === selectedId;
-          return (
-            <button
-              key={layer.id}
-              type="button"
-              onClick={() => onSelect(layer.id)}
-              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition-all ${
-                active
-                  ? 'border-disc bg-disc text-white shadow-sm'
-                  : 'border-line bg-page text-mute hover:border-ink/35 hover:text-ink'
-              }`}
-            >
-              <span>{layer.id}</span>
-              <span className="font-sans text-[11.5px] font-medium">{layer.name}</span>
-            </button>
-          );
-        })}
-      </div>
+      <span className="stack-hint">{signal ? signal + ' · ' + status : path.length ? '黄点标出经过的层级 · 点选查看分工' : '上下拖动拆层 · 点选查看分工'}</span>
     </div>
   );
 }
@@ -115,7 +92,7 @@ export function LakehousePipelineVisual() {
       <div className="mt-3.5 space-y-2.5">
         <div>
           <div className="mb-1 flex justify-between font-mono text-[11px]">
-            <span className="text-mute">MySQL 老库瘦身</span>
+            <span className="text-mute">MySQL 表占用空间</span>
             <span className="font-bold text-disc">68.5 GB → 19.6 GB (-48.92 GB)</span>
           </div>
           <div className="relative h-2 overflow-hidden rounded-full bg-line">
@@ -140,7 +117,7 @@ export function LakehousePipelineVisual() {
           <span className="rounded-md bg-disc/10 px-2 py-0.5 font-semibold text-disc">订单 ✓</span>
           <span className="rounded-md bg-disc/10 px-2 py-0.5 font-semibold text-disc">发货 ✓</span>
         </div>
-        <span className="font-bold text-ink">¥97,426.58 · 30 店 0 误差</span>
+        <span className="font-bold text-ink">¥97,426.58 · 已修正历史偏差</span>
       </div>
     </div>
   );

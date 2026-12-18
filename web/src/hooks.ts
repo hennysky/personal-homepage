@@ -207,3 +207,49 @@ export function useActiveSection(ids: readonly string[]) {
 
   return active;
 }
+
+/** Use the reading line for stacked cards. Side-by-side cards follow pointer or focus. */
+export function useReadingLabel(section: string) {
+  const [label, setLabel] = useState('');
+  useEffect(() => {
+    setLabel('');
+    const root = document.getElementById(section);
+    if (!root || !['track', 'projects'].includes(section)) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-caption]'));
+    const visible = new Set<HTMLElement>();
+    let pointed: HTMLElement | null = null;
+    const update = () => {
+      const item = pointed || (visible.size === 1 ? [...visible][0] : null);
+      setLabel(item?.dataset.caption ?? '');
+    };
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const item = entry.target as HTMLElement;
+        if (entry.isIntersecting) visible.add(item);
+        else {
+          visible.delete(item);
+          if (pointed === item) pointed = null;
+        }
+      }
+      update();
+    }, {rootMargin: '-35% 0px -55% 0px'});
+    const identify = (event: Event) => {
+      pointed = event.target instanceof Element ? event.target.closest('[data-caption]') : null;
+      update();
+    };
+    const clear = () => {pointed = null; update();};
+    items.forEach(item => observer.observe(item));
+    root.addEventListener('pointerover', identify);
+    root.addEventListener('focusin', identify);
+    root.addEventListener('pointerleave', clear);
+    root.addEventListener('focusout', clear);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener('pointerover', identify);
+      root.removeEventListener('focusin', identify);
+      root.removeEventListener('pointerleave', clear);
+      root.removeEventListener('focusout', clear);
+    };
+  }, [section]);
+  return label;
+}

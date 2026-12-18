@@ -449,7 +449,7 @@ export function HoloCardModal({open, onClose}: {open: boolean; onClose: () => vo
                   <span className="font-serif text-[22px] italic text-sun/95">{person.name}</span>
                 </div>
                 <p className="mt-1.5 text-[12.5px] font-medium text-white/80">
-                  7 年产品经理 · 用 AI 把复杂业务拆顺
+                  7 年产品经理 · 经营系统与 AI 应用
                 </p>
 
                 <div className="mt-3.5 flex items-center justify-between border-t border-white/15 pt-2.5 font-mono text-[10.5px] text-white/75">

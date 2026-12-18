@@ -9,7 +9,7 @@ import {
   type ProjectModalKey,
 } from './content';
 import {FaceCanvas, type FaceActionSignal, type Mood} from './face/FaceCanvas';
-import {useActiveSection, useFitHeadline, useScrolledPast, useTheme} from './hooks';
+import {useActiveSection, useFitHeadline, useReadingLabel, useScrolledPast, useTheme} from './hooks';
 import {PortfolioSections} from './components/PortfolioSections';
 import {CareerVideo} from './components/CareerVideo';
 
@@ -191,7 +191,9 @@ function FloatingCapsuleNav({
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const current = navLinks.find(link => link.sectionId === activeSection);
-  const label = open ? '导航' : current?.label ?? '菜单';
+  const reading = useReadingLabel(activeSection);
+  const label = open ? '导航' : reading || (activeSection === 'work' ? '海纳艺术' :
+    activeSection === 'track' ? '2019 年至今' : current?.label ?? '菜单');
   const portrait = open ? faces.x_smug.src : chapterFaces[activeSection] ?? (dark ? faces.x_sleepy.src : faces.base.src);
   const closeMenu = () => {
     setOpen(false);
@@ -220,11 +222,17 @@ function FloatingCapsuleNav({
               <img key={portrait} src={portrait} alt="" />
             </span>
           </a>
-          <button ref={trigger} className="flex h-11 flex-1 items-center justify-between gap-3 px-2 text-sm font-semibold cursor-pointer"
+          <button ref={trigger} className="flex h-11 min-w-0 flex-auto items-center gap-4 px-4 text-sm font-semibold cursor-pointer"
             aria-controls="quick-links" aria-expanded={open} onClick={() => setOpen(!open)}>
-            <span className="w-[3em] overflow-hidden"><span className="capsule-label block" key={label}>{label}</span></span>
+            <span className="min-w-0 overflow-hidden"><span className="capsule-label block truncate" key={label}>{label}</span></span>
             <span className="menu-lines" aria-hidden />
           </button>
+          {activeSection === 'collab' && !open && (
+            <button type="button" onClick={onOpenWechat} aria-label="微信联系"
+              className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full bg-disc text-white">
+              <WeChatIcon />
+            </button>
+          )}
           <SkySwitch dark={dark} toggle={onToggle} />
         </div>
         <div id="quick-links" inert={!open} onClick={() => setOpen(false)}>
@@ -313,7 +321,7 @@ function HeroActions({
                   个人名片
                 </span>
                 <span className="card-tag rounded-full border border-sun/50 bg-sun/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-sun">
-                  微信直连
+                  加我微信
                 </span>
               </div>
               <div className="mt-0.5 text-[11.5px] text-white/75">
@@ -520,7 +528,7 @@ export default function App() {
                   {b}
                 </p>
               ))}
-              <CareerVideo src={person.careerVideo} />
+              <CareerVideo src={person.careerVideo} seconds={48} />
             </div>
 
             <div className="hero-support-right relative z-10 flex flex-col-reverse gap-5 md:flex-col pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">
@@ -563,7 +571,7 @@ export default function App() {
               href="#work"
               className="group hidden items-center gap-1.5 border-l border-line pl-4 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-mute transition-colors hover:text-ink xl:inline-flex"
             >
-              <span>实绩</span>
+              <span>项目详情</span>
               <ArrowDownIcon className="size-3" />
             </a>
           </div>
