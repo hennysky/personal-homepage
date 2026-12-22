@@ -470,7 +470,7 @@ dialog.site-dialog::backdrop {
 .holo-card {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 520ms var(--ease-out);
+  transition: transform 180ms var(--ease-out);
   will-change: transform;
 }
 
@@ -478,13 +478,31 @@ dialog.site-dialog::backdrop {
   transition: transform 90ms linear;
 }
 
-.holo-face {
+/* Swap faces edge-on. WebKit can paint mirrored children through a rotated parent. */
+.holo-card .holo-face {
+  --half-flip: 240ms;
+  --edge: 90deg;
+  transform: rotateY(0deg);
+  transition: transform var(--half-flip) ease-out var(--half-flip),
+              visibility 0s var(--half-flip);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
 .holo-back {
-  transform: rotateY(180deg);
+  --edge: -90deg;
+}
+
+.holo-card .holo-face[inert] {
+  visibility: hidden;
+  transform: rotateY(var(--edge));
+  transition: transform var(--half-flip) ease-in, visibility 0s var(--half-flip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .holo-card .holo-face {
+    --half-flip: 0s;
+  }
 }
 
 .holo-foil {

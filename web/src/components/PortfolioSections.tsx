@@ -1,6 +1,7 @@
 import {Suspense, lazy, useEffect, useRef, useState, type PointerEvent} from 'react';
 import {
   campaignMetrics,
+  careerFilms,
   collabTiers,
   experiences,
   faces,
@@ -19,11 +20,24 @@ import {
   WeChatIcon,
 } from './Icons';
 
+import {CareerVideo} from './CareerVideo';
 import {WorkDemo} from './WorkDemo';
 
 const LakehouseMotionFilm = lazy(() =>
   import('./LakehouseMotionFilm').then((m) => ({default: m.LakehouseMotionFilm})),
 );
+const GlassSlideToConfirm = lazy(() =>
+  import('./liquid-glass/glass-slide-to-confirm').then((m) => ({default: m.GlassSlideToConfirm})),
+);
+
+function triggerResumeDownload() {
+  const link = document.createElement('a');
+  link.href = person.resume;
+  link.download = person.resumeFilename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
 
 function formatMetricValue(val: number, m: CampaignMetric) {
   const fixed = val.toFixed(m.decimals);
@@ -496,6 +510,16 @@ export function PortfolioSections({
             })}
           </div>
 
+          <section id="films" tabIndex={-1} aria-labelledby="films-title" className="mt-12 scroll-mt-20 border-t border-line pt-8 md:mt-16 md:pt-10">
+            <h3 id="films-title" className="font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
+              我后来没去修桥
+            </h3>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 md:gap-6">
+              {careerFilms.map((film) => (
+                <CareerVideo key={film.src} {...film} title={`我后来没去修桥 · ${film.label}`} />
+              ))}
+            </div>
+          </section>
         </div>
       </section>
 
@@ -678,19 +702,39 @@ export function PortfolioSections({
                 <button
                   type="button"
                   onClick={onOpenWechat}
-                  className="pressable inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-disc px-5 text-ui font-semibold text-white hover:brightness-110"
+                  className="pressable inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-disc px-5 text-ui font-semibold text-white hover:brightness-110"
                 >
                   <WeChatIcon className="size-4" />
                   <span>打开微信名片</span>
                 </button>
-                <a
-                  href={person.resume}
-                  download={person.resumeFilename}
-                  className="pressable group inline-flex h-11 items-center gap-1.5 rounded-full border border-line-strong bg-page px-5 text-ui font-semibold text-ink hover:border-ink"
-                >
-                  <span>先看简历 PDF</span>
-                  <ArrowDownIcon className="size-3.5" />
-                </a>
+                <div className="w-[236px] max-w-full">
+                  <Suspense
+                    fallback={
+                      <a
+                        href={person.resume}
+                        download={person.resumeFilename}
+                        className="pressable inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-page px-5 text-ui font-semibold text-ink hover:border-ink"
+                      >
+                        <span>先看简历 PDF</span>
+                        <ArrowDownIcon className="size-3.5" />
+                      </a>
+                    }
+                  >
+                    <GlassSlideToConfirm
+                      size="md"
+                      pendingLabel="准备下载…"
+                      successLabel="已开始下载"
+                      resetAfter={2800}
+                      fillClassName="bg-disc text-white"
+                      onConfirm={async () => {
+                        await new Promise((r) => setTimeout(r, 420));
+                        triggerResumeDownload();
+                      }}
+                    >
+                      向右滑动下载简历
+                    </GlassSlideToConfirm>
+                  </Suspense>
+                </div>
               </div>
             </div>
 

@@ -2,12 +2,12 @@ export const person = {
   name: 'Ethan',
   fullName: '尹启钧',
   brandMark: 'Ethan · 尹启钧',
-  handle: '@ynqjn25283',
+  handle: '@yinqijun1017',
   githubHandle: 'hennysky',
   availability: '郑州 · 优先考虑全职远程',
   location: '郑州 · 接受远程',
   email: 'yinqijun@aliyun.com',
-  twitter: 'https://x.com/ynqjn25283',
+  twitter: 'https://x.com/yinqijun1017',
   github: 'https://github.com/hennysky',
   mopet: 'https://yinqijun.com/mopet/',
   shelf: 'https://yinqijun.com/shelf/',
@@ -18,6 +18,11 @@ export const person = {
   wechatQr: '/wechat-qr.jpg',
   icp: '豫ICP备2026020086号-1',
 };
+
+export const careerFilms = [
+  {label: '经历版', seconds: 27, src: '/films/memoir.mp4', poster: '/films/memoir.webp'},
+  {label: '平行时空版', seconds: 30, src: '/films/parallel.mp4', poster: '/films/parallel.webp'},
+];
 
 export const navLinks = [
   {label: '代表作', href: '#work', sectionId: 'work'},

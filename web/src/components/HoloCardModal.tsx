@@ -178,17 +178,20 @@ function compileShader(gl: WebGL2RenderingContext, type: number, src: string) {
 }
 
 function HoloFrontCanvas({
+  active,
   tilt,
   depth,
   holo,
   sparkle,
 }: {
+  active: boolean;
   tilt: {x: number; y: number};
   depth: number;
   holo: number;
   sparkle: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const drawRef = useRef<FrameRequestCallback | null>(null);
   const stateRef = useRef({tilt, depth, holo, sparkle});
   stateRef.current = {tilt, depth, holo, sparkle};
 
@@ -240,7 +243,6 @@ function HoloFrontCanvas({
     const uSparkle = gl.getUniformLocation(prog, 'u_sparkle');
     const uAspect = gl.getUniformLocation(prog, 'u_aspect');
 
-    let raf = 0;
     let curX = 0;
     let curY = 0;
     const start = performance.now();
@@ -260,7 +262,7 @@ function HoloFrontCanvas({
     ro.observe(canvas);
     resize();
 
-    const render = (now: number) => {
+    drawRef.current = (now: number) => {
       const t = (now - start) * 0.001;
       const {tilt: target, depth: d, holo: h, sparkle: s} = stateRef.current;
       // Gentle idle breathing drift when pointer is resting
@@ -283,13 +285,11 @@ function HoloFrontCanvas({
       gl.uniform1f(uSparkle, s);
       gl.uniform1f(uAspect, canvas.width / Math.max(1, canvas.height));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-
-      raf = window.requestAnimationFrame(render);
     };
 
-    raf = window.requestAnimationFrame(render);
     return () => {
-      window.cancelAnimationFrame(raf);
+      drawRef.current = null;
+      img.onload = null;
       ro.disconnect();
       gl.deleteTexture(tex);
       gl.deleteBuffer(buf);
@@ -297,6 +297,18 @@ function HoloFrontCanvas({
       gl.deleteProgram(prog);
     };
   }, []);
+
+  // Keep the last portrait frame during the flip without rendering behind the QR code.
+  useEffect(() => {
+    const draw = drawRef.current;
+    if (!active || !draw) return;
+    const render = (now: number) => {
+      draw(now);
+      raf = requestAnimationFrame(render);
+    };
+    let raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
 
   return <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden />;
 }
@@ -364,7 +376,7 @@ export function HoloCardModal({open, initialBack, onClose}: {open: boolean; init
   };
 
   const rotateX = flipped ? 0 : -tilt.y * 16;
-  const rotateY = flipped ? 180 : tilt.x * 19;
+  const rotateY = flipped ? 0 : tilt.x * 19;
 
   return (
     <NativeDialog
@@ -423,9 +435,7 @@ export function HoloCardModal({open, initialBack, onClose}: {open: boolean; init
               }}
               className="holo-face absolute inset-0 flex cursor-grab flex-col justify-between overflow-hidden rounded-[26px] border border-sun/45 bg-[#0a0d16] p-5 text-white shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)] active:cursor-grabbing"
             >
-              {open && !flipped && (
-                <HoloFrontCanvas tilt={tilt} depth={depth} holo={holo} sparkle={sparkle} />
-              )}
+              <HoloFrontCanvas active={open && !flipped} tilt={tilt} depth={depth} holo={holo} sparkle={sparkle} />
 
               {/* Surface Typography Layer (Layer 3) */}
               <div className="pointer-events-none relative z-20 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-white/80">
@@ -454,7 +464,7 @@ export function HoloCardModal({open, initialBack, onClose}: {open: boolean; init
             </div>
 
             {/* BACK FACE: High-contrast WeChat QR + One-click Copy Email */}
-            <div inert={!flipped} className="holo-face holo-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-page p-6 text-center text-ink shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)]">
+            <div inert={!flipped} className="holo-face holo-back absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[26px] border border-line-strong bg-page p-6 text-center text-ink shadow-[0_28px_60px_-14px_rgba(0,0,0,0.75)] max-[360px]:p-3">
               <div className="relative z-20">
                 <h1 id={titleId} className="font-display text-[19px] font-black tracking-[-0.02em]">
                   扫码加我微信
@@ -490,7 +500,7 @@ export function HoloCardModal({open, initialBack, onClose}: {open: boolean; init
         </div>
 
         {/* Front-face controls */}
-        {!flipped && (
+        {flipped ? <div aria-hidden className="h-8" /> : (
           <details className="mt-3 w-full max-w-[360px] text-center text-sm text-white">
             <summary className="cursor-pointer">调整卡片光效</summary>
             <div className="mt-3.5 grid w-full max-w-[360px] grid-cols-3 gap-3 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-white backdrop-blur-md">

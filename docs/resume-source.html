@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>尹启钧 - AI 应用落地（FDE）｜ AI 应用开发 ｜ 数据产品经理</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 9.5mm 12.5mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: #14171f;
+      --sub: #374151;
+      --mute: #6b7280;
+      --line: #e5e7eb;
+      --accent: #d93829;
+    }
+
+    html, body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background: #ffffff;
+      font-size: 8.6pt;
+      line-height: 1.43;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page { width: 100%; }
+    .page-break { break-before: page; page-break-before: always; }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 7px;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .name {
+      font-size: 21pt;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .name .dot { color: var(--accent); }
+
+    .role {
+      margin-top: 3px;
+      font-size: 9.2pt;
+      font-weight: 600;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+    }
+
+    .contact {
+      text-align: right;
+      font-size: 8.1pt;
+      line-height: 1.45;
+      color: var(--sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .contact strong { color: var(--ink); font-weight: 600; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kpi-item { padding-right: 2px; }
+
+    .kpi-val {
+      font-size: 10.1pt;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .kpi-label {
+      margin-top: 2px;
+      font-size: 7.5pt;
+      color: var(--mute);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .section {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 12px;
+      padding: 8.5px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section.no-border { border-bottom: none; }
+    .sec-head { padding-top: 2px; }
+
+    .sec-bar {
+      width: 14px;
+      height: 2px;
+      background: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .sec-zh {
+      font-size: 9.2pt;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .sec-en {
+      font-size: 6.8pt;
+      font-weight: 600;
+      color: var(--mute);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .profile-lead {
+      font-size: 8.9pt;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4.5px;
+    }
+
+    .bullets { list-style: none; }
+
+    .bullets li {
+      position: relative;
+      padding-left: 10px;
+      margin-bottom: 3px;
+      color: var(--sub);
+      text-align: justify;
+    }
+
+    .bullets li:last-child { margin-bottom: 0; }
+
+    .bullets li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--mute);
+      font-size: 8.2pt;
+    }
+
+    .bullets li strong { color: var(--ink); font-weight: 600; }
+
+    .entry { margin-bottom: 8px; }
+    .entry:last-child { margin-bottom: 0; }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 2.5px;
+    }
+
+    .entry-title {
+      font-size: 9pt;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .entry-role {
+      font-weight: 500;
+      color: var(--sub);
+      margin-left: 5px;
+      font-size: 8.2pt;
+    }
+
+    .entry-time {
+      font-size: 8.1pt;
+      font-weight: 600;
+      color: var(--mute);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .skill-row {
+      margin-bottom: 4.5px;
+      color: var(--sub);
+      text-align: justify;
+    }
+
+    .skill-row:last-child { margin-bottom: 0; }
+    .skill-row strong { color: var(--ink); font-weight: 700; }
+
+    .edu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 3.5px;
+      font-size: 8.6pt;
+    }
+
+    .edu-row:last-child { margin-bottom: 0; }
+    .edu-school { font-weight: 600; color: var(--ink); }
+    .edu-detail { color: var(--sub); font-weight: 400; }
+
+    .edu-time {
+      font-size: 8.1pt;
+      color: var(--mute);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page2-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 6px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid var(--line);
+      font-size: 8pt;
+      color: var(--mute);
+    }
+
+    .page2-header strong { color: var(--ink); font-weight: 700; }
+    .nowrap { white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== PAGE 1 ==================== -->
+  <div class="page">
+    <header class="header">
+      <div>
+        <div class="name">尹启钧<span class="dot">.</span></div>
+        <div class="role">AI 应用落地（FDE） ｜ AI 应用开发 ｜ 数据产品经理</div>
+      </div>
+      <div class="contact">
+        <div><strong>郑州</strong> · 7 年经验 · 接受全职远程 / 现场交付</div>
+        <div>150-9305-1996 / yinqijun@aliyun.com</div>
+        <div>yinqijun.com / github.com/hennysky</div>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-item">
+        <div class="kpi-val">31 模块 · 523 口径</div>
+        <div class="kpi-label">报表与 AI 问答同源取数底座</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val">-48.92 GB / -93.4%</div>
+        <div class="kpi-label">湖仓改造 · 采集 241分→16分</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val">¥97,426.58 / 0 误差</div>
+        <div class="kpi-label">财务三账核对 · 30 门店验平</div>
+      </div>
+      <div class="kpi-item">
+        <div class="kpi-val">150万级 / 审减1,000万</div>
+        <div class="kpi-label">语聊产品增长 · 8.8 亿政务审计</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">个人简介</div>
+        <div class="sec-en">PROFILE</div>
+      </div>
+      <div>
+        <div class="profile-lead">7 年产品与企业数字化交付经验，正式带过 3–5 人团队（汇浪 5 人 / 海纳 3 人），做过企业经营系统、政务审计与百万用户社交产品。</div>
+        <ul class="bullets">
+          <li><strong>先把数据底座建稳再接 AI</strong>：把指标计算统一放在数据层，让人工看板、群日报和 AI 问答共用同一套口径；查询前先核对岗位与店铺权限，只读不改业务库，解决企业里“AI 算的数和财务对不上、怕越权不敢上线”的实际问题。</li>
+          <li><strong>专注两类 Agent 落地</strong>：一类是接入 ERP/OA 的经营分析与多模态核验 Agent（自动采数、图文核对选品、异常归因与日报推送）；另一类是可控的多 Agent 研发工具链（带环境自检、只读子代理交叉审查、发布备份与 1 分钟回滚）。</li>
+          <li><strong>能从需求谈到上线验收</strong>：产品经理出身，既能跟运营、财务和政企客户逐笔对清业务规则，也能借助多 Agent 独立开发前后端业务系统与跨平台桌面软件并交付上线。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section no-border">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">工作经历</div>
+        <div class="sec-en">EXPERIENCE</div>
+      </div>
+      <div>
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南海一云商实业集团有限公司</span>
+              <span class="entry-role">AI 应用落地负责人 / 数据产品经理（带 3 人团队）</span>
+            </div>
+            <span class="entry-time">2026.01 — 至今</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>经营分析系统与统一口径</strong>：对接领星 ERP 接口与钉钉 OA，搭建运营、事业部、总经理三级看板及目标拆解、父子款变体决策、调价测算、FBA 库存动销预警、钉钉群日报等 31 个页面；梳理并固定 523 项经营与财务指标口径、57 项页面计算公式，让报表和 AI 问答从同一处取数。</li>
+            <li><strong>Parquet + DuckDB 湖仓改造</strong>：原 MySQL 明细表涨到 68.5GB（磁盘占 94%），每天 6 轮采集耗时 241 分钟且经常超时。把历史明细迁出压缩存放（756 万行仅占 328.4MB）并提前算好常用汇总，不加服务器释放 48.92GB 空间（磁盘降到 69%）；改为每天 2 轮增量写入，采集压到 16 分钟（-93.4%），常用查询从 3–6 秒降到 26–109ms，并在查询前按组织角色过滤店铺权限。</li>
+            <li><strong>财务三账核对与推广费预警</strong>：把订单、发货、结算三份记录按真实业务日逐笔比对，支持从汇总差额点回原始单据，查出并修正旧算法漏算的 9.74 万元历史差额，30 个门店核对 0 误差；用 <strong class="nowrap">FineBI（帆软）</strong> 交付海尔板块推广费看板，按 7 级组织权限隔离并标出费比与投入产出比红绿灯异常，运营每天核算费用从 2 小时缩短到 5 分钟。</li>
+            <li><strong>AI 业务工具与发布规范</strong>：独立开发上线抖音经营数据系统（Vue3 + Spring Boot，打通多账号资产与自动报表）、亚马逊关键词趋势预测工具（用 Prophet 预测未来 4 周走势，封装 3 个 MCP 只读接口供第十事业部日常选词调用）；针对多 Agent 改码的覆盖风险，规定按任务卡隔离改动路径，发布脚本先备份线上版本再按清单上传，异常时 1 分钟内切回上一版。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">郑州汇浪网络科技有限公司</span>
+              <span class="entry-role">软件项目经理 / 产品经理（带 5 人团队）</span>
+            </div>
+            <span class="entry-time">2024.04 — 2025.09</span>
+          </div>
+          <ul class="bullets">
+            <li>负责 150 万级用户语聊产品《浣熊派对》《嘀哩语音》App 与小程序从 0 到 1 搭建和改版。针对新用户进房不敢开口，接入大模型上线“AI 帮答”破冰提示，并调整麦位互动与主播匹配规则。《浣熊派对》上线 3 个月破 50 万用户（7 日留存 21%、付费率 8.5%）；《嘀哩语音》改版后 7 日留存从 8% 升到 15%，营收环比增长 35%。</li>
+            <li>把两款产品的用户管理、房间巡检、公会结算、内容审核和经营看板合并到同一套运营后台，审核与查数效率提升约 40%，违规内容下降 30%，后台查询提速 30%；同步管理多端排期并跟进河南省邮政业安全教育平台交付。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南中兴工程造价咨询有限公司</span>
+              <span class="entry-role">产品经理（信息化审计，项目制）</span>
+            </div>
+            <span class="entry-time">2023.07 — 2024.02</span>
+          </div>
+          <ul class="bullets">
+            <li>参与总造价 8.8 亿元的「郑州市智慧城市」二期审计，核查城管、消防、应急、统计四个子系统是否按合同真实交付运行。把核查项整理成标准表格，遇到疑问直接写 SQL 查库、翻运行日志比对，查出 30 多处功能缺失或未达标项；提交 43 份审计底稿（35 份获官方采纳），核心报告修改轮次从平均 5 次降到 2 次，累计审减近 1,000 万元。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南塔姆网络科技有限公司</span>
+              <span class="entry-role">产品经理</span>
+            </div>
+            <span class="entry-time">2020.09 — 2023.11</span>
+          </div>
+          <ul class="bullets">
+            <li>负责《爱豆语音》App 日常迭代与 PC/Web 端设计，参与《爱玩酱》《音鳗》《悦茶》从 0 到 1 上线；从头搭建公司风控后台，覆盖反欺诈、反洗钱与未成年人保护，定期复盘误判和漏判记录调整拦截阈值。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南汪特文化发展有限公司</span>
+              <span class="entry-role">产品专员</span>
+            </div>
+            <span class="entry-time">2019.09 — 2020.09</span>
+          </div>
+          <ul class="bullets">
+            <li>策划《猜动漫》解谜小程序；设计公司内部 ERP 库存后台并加上缺货自动提醒；把《逛漫展》小程序的退改签与优惠券规则改成线上自助办理，减少客服手工核销工作量。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南羲和网络科技有限公司</span>
+              <span class="entry-role">游戏策划（实习）</span>
+            </div>
+            <span class="entry-time">2019.04 — 2019.09</span>
+          </div>
+          <ul class="bullets">
+            <li>负责功能游戏玩法与数值设计，主创的《争做好网民》参与超 26 万、好评率 85%；《智美高新》按期验收。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== PAGE 2 ==================== -->
+  <div class="page page-break">
+    <div class="page2-header">
+      <div><strong>尹启钧</strong> · AI 应用落地（FDE）｜ AI 应用开发 ｜ 数据产品经理</div>
+      <div>第 2 页 / 共 2 页</div>
+    </div>
+
+    <section class="section">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">代表项目</div>
+        <div class="sec-en">PROJECTS</div>
+      </div>
+      <div>
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">海纳艺术经营分析五层架构与渐进式切流</span>
+              <span class="entry-role">项目负责人 &amp; 架构设计</span>
+            </div>
+            <span class="entry-time">2026.05 — 至今</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>五层架构拆解</strong>：按“使用入口（网页看板/群日报/AI 查数）→ 访问权限（按团队与岗位过滤店铺）→ 指标与查询（523 项统一计算规则）→ 计算与预警（补货、三账核对、广告诊断）→ 数据存储（原始底稿、Parquet 压缩明细、DuckDB 汇总表）”分层，解决多入口口径不一致和跨团队越权查数问题。</li>
+            <li><strong>不停机逐页切换</strong>：为不影响运营和财务日常看表，保留旧页面并给 31 个模块逐一加上数据源切换开关，新旧库结果核对一致再正式切流，有差异随时切回原库排查；同步推进新版前端改造。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">DSHNotch、捏捏宠 MoPet 与开源 AI Skills 工具集</span>
+              <span class="entry-role">独立开发者</span>
+            </div>
+            <span class="entry-time">2026.10 — 至今</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>DSHNotch &amp; 捏捏宠 MoPet（跨平台桌面软件）</strong>：为省去重度用大模型时来回切窗口查余额和漏看长任务通知，按“先定规格、多只读子代理交叉挑刺、真机测试”流程开发 DSHNotch，29 天连发 23 版（v0.4–v1.8.0），交付 macOS（Swift）与 Windows（C#）原生应用并 MIT 开源；另基于 Tauri 2（Rust）+ WebGL2 物理网格开发双端桌面应用「捏捏宠 MoPet」，支持离线激活与自动更新。</li>
+            <li><strong>业务与日常 AI Skills</strong>：编写并开源多套带环境自检脚本的工具包——亚马逊选品日报（汇总 10 个平台新品、过 6 道筛选门槛，并逐张核对商品实物图与标题防止选错款）、浏览器自动化汇总卖家精灵 5 个板块数据、14 个行业账号去重早报定时推送飞书、B 站课程视频本地转写单页 HTML 讲义；另开发「国标麻将记番器」，接豆包视觉模型识别牌面，识别失败直接报错提示，替代原有的静态默认返回。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">多业务系统独立交付（关键词 MCP / 抖音数据系统 / 海尔推广费看板）</span>
+              <span class="entry-role">独立交付负责人</span>
+            </div>
+            <span class="entry-time">2026.01 — 2026.10</span>
+          </div>
+          <ul class="bullets">
+            <li><strong>亚马逊关键词 MCP 工具</strong>：结合平台热门搜索排名与团队选词权重，用 Prophet 预测未来 4 周热度变化，封装成 3 个 MCP 接口接入第十事业部选词与诊断流程。</li>
+            <li><strong>抖音经营系统与海尔费用看板</strong>：独立完成抖音多账号经营数据系统需求建模与前后端上线；用 <strong class="nowrap">FineBI（帆软）</strong> 搭建海尔板块 7 级权限推广费监控看板，把每天人工核对时间从 2 小时压到 5 分钟。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">河南省邮政业安全教育管理平台（ToG 三端）</span>
+              <span class="entry-role">项目经理 &amp; 产品经理</span>
+            </div>
+            <span class="entry-time">2025.05 — 2025.12（含后续验收结项）</span>
+          </div>
+          <ul class="bullets">
+            <li>面向河南省交通运输厅搭建全省邮政快递从业人员在线安全培训平台（监管端、企业端、从业人员小程序），完成合规调研、课程与在线考试流程设计，协调研发与设计按期交付并跟进完成验收结项。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">《浣熊派对》《嘀哩语音》语聊平台与统一运营后台</span>
+              <span class="entry-role">产品项目经理</span>
+            </div>
+            <span class="entry-time">2024.04 — 2025.09</span>
+          </div>
+          <ul class="bullets">
+            <li>带 5 人团队完成新品从 0 到 1 上线（语音房、动态、VIP 与商城）、老产品交互重构及共用运营后台搭建，落地“AI 帮答”对话破冰与标签匹配策略，兼顾应用商店合规上架与商业化变现。</li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-top">
+            <div>
+              <span class="entry-title">郑州市智慧城市二期信息化审计</span>
+              <span class="entry-role">审计端产品负责人</span>
+            </div>
+            <span class="entry-time">2023.07 — 2024.02</span>
+          </div>
+          <ul class="bullets">
+            <li>针对 8.8 亿元政务信息化项目制定功能核查标准表，带小组结合数据库 SQL 查询与系统日志核实四大子系统实际履约情况，35 份底稿被采纳支撑审计结论，累计审减近 1,000 万元。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">专业技能</div>
+        <div class="sec-en">SKILLS</div>
+      </div>
+      <div>
+        <div class="skill-row"><strong>AI 应用与 Agent 工程：</strong>熟练使用 Claude Code、Codex、Cursor 组织多 Agent 分工开发与只读交叉代码审查；有 MCP 只读接口封装、多模态图文核验、带自检脚本的 Skill 工具包设计、Prophet 时序预测及研发任务卡/发布门禁实战经验。</div>
+        <div class="skill-row"><strong>数据架构与指标核账：</strong>擅长梳理跨部门经营与财务指标口径、设计报表与 AI 共用的语义层；熟悉 Parquet + DuckDB 轻量湖仓、MySQL 表结构优化、<span class="nowrap">FineBI（帆软）</span>多级权限看板及 SQL 逐笔核账调优。</div>
+        <div class="skill-row"><strong>系统开发与上线运维：</strong>熟悉领星 ERP / 钉钉等 OpenAPI 接入，能用 FastAPI、Spring Boot、Vue 3、React、Tauri 2（Rust）开发并联调 Web 与桌面应用；熟悉 Linux、Nginx/Caddy 部署、线上备份脚本与 1 分钟版本回滚。</div>
+        <div class="skill-row"><strong>产品规划与团队协作：</strong>正式管理过 5 人（汇浪）及 3 人（海纳）团队；熟练使用 Axure、墨刀、Sketch；熟悉 B 端经营风控、G 端政企验收与 C 端社交商业化；英语四级，可借助 AI 工具阅读英文技术文档与书面沟通。</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">教育背景</div>
+        <div class="sec-en">EDUCATION</div>
+      </div>
+      <div>
+        <div class="edu-row">
+          <div><span class="edu-school">郑州科技学院</span> <span class="edu-detail">· 土木工程（统招本科）</span></div>
+          <div class="edu-time">2017.09 — 2019.06</div>
+        </div>
+        <div class="edu-row">
+          <div><span class="edu-school">河南工业大学</span> <span class="edu-detail">· 电脑艺术设计（自考本科）</span></div>
+          <div class="edu-time">2015.09 — 2017.06</div>
+        </div>
+        <div class="edu-row">
+          <div><span class="edu-school">郑州工商学院</span> <span class="edu-detail">· 建筑工程技术（统招大专）</span></div>
+          <div class="edu-time">2014.09 — 2017.06</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section no-border">
+      <div class="sec-head">
+        <div class="sec-bar"></div>
+        <div class="sec-zh">其他</div>
+        <div class="sec-en">OTHER</div>
+      </div>
+      <div>
+        <div class="edu-row">
+          <div><span class="edu-school">社区网格化志愿者</span> <span class="edu-detail">· 疫情期间协助信息录入、核酸组织与物资搬运，获郑州市管城回族区志愿者证书</span></div>
+          <div class="edu-time">2020.10 — 至今</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+</body>
+</html>

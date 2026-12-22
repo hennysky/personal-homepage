@@ -5,13 +5,14 @@ import {NativeDialog} from './NativeDialog';
 
 type VideoProps = {
   src: string;
+  poster?: string;
   label?: string;
   title?: string;
   seconds?: number;
   onExplore?: (design: boolean) => void;
 };
 
-export function CareerVideo({src, label = '看我的经历', title = '尹启钧的产品经历', seconds, onExplore}: VideoProps) {
+export function CareerVideo({src, poster, label = '看我的经历', title = '尹启钧的产品经历', seconds, onExplore}: VideoProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const player = useRef<HTMLVideoElement>(null);
   const [open, setOpen] = useState(false);
@@ -87,17 +88,27 @@ export function CareerVideo({src, label = '看我的经历', title = '尹启钧�
         ref={trigger}
         type="button"
         aria-haspopup="dialog"
-        aria-label={seconds ? label + "，" + seconds + " 秒" : label}
+        aria-label={`${poster ? '播放' + title : label}${seconds ? '，' + seconds + ' 秒' : ''}`}
         onClick={play}
-        className="pressable group flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full text-[15px] font-semibold text-accent"
+        className={poster
+          ? 'group relative isolate flex aspect-video w-full cursor-pointer items-end overflow-hidden rounded-2xl bg-black text-white'
+          : 'pressable group flex min-h-11 cursor-pointer items-center rounded-full text-[15px] font-semibold text-accent'}
       >
-        <span ref={dot} className="grid size-7 place-items-center rounded-full bg-disc text-white transition-transform group-hover:scale-105">
-          <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden>
-            <path d="M4 2.5a.8.8 0 0 1 1.2-.7l9 5.5a.8.8 0 0 1 0 1.4l-9 5.5a.8.8 0 0 1-1.2-.7z" />
-          </svg>
+        {poster && (
+          <img
+            src={poster} alt="" width={1152} height={648} loading="lazy" decoding="async"
+            className="absolute inset-0 -z-10 size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+          />
+        )}
+        <span className={`flex items-center gap-2.5 ${poster ? 'w-full bg-linear-to-t from-black/85 to-transparent px-4 pt-12 pb-4 text-base font-semibold md:px-6 md:pb-6 md:text-lg' : ''}`}>
+          <span ref={dot} className={`grid place-items-center rounded-full transition-transform group-hover:scale-105 ${poster ? 'size-9 bg-white text-black' : 'size-7 bg-disc text-white'}`}>
+            <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden>
+              <path d="M4 2.5a.8.8 0 0 1 1.2-.7l9 5.5a.8.8 0 0 1 0 1.4l-9 5.5a.8.8 0 0 1-1.2-.7z" />
+            </svg>
+          </span>
+          {label}
+          {seconds && <span className={`font-mono text-[13px] font-medium ${poster ? 'ml-auto' : 'text-body'}`}>0:{seconds}</span>}
         </span>
-        {label}
-        {seconds && <span className="font-mono text-[13px] font-medium text-body">0:{seconds}</span>}
       </button>
       <NativeDialog
         open={open}

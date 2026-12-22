@@ -435,6 +435,13 @@ export default function App() {
   }, [scrolledPastHero]);
   const activeSection = useActiveSection(SECTION_IDS);
 
+  // The browser may resolve the fragment before React mounts the film covers.
+  useEffect(() => {
+    if (window.location.hash === '#films') {
+      document.getElementById('films')?.scrollIntoView({behavior: 'instant'});
+    }
+  }, []);
+
   const onMood = useCallback((m: Mood) => setMood(m), []);
 
   const handleNapToggle = useCallback((toSleep: boolean) => {
@@ -518,7 +525,12 @@ export default function App() {
                   {b}
                 </p>
               ))}
-              <CareerVideo src={person.careerVideo} seconds={48} />
+              <div className="flex flex-wrap items-center gap-x-5">
+                <CareerVideo src={person.careerVideo} seconds={48} />
+                <a href="#films" className="group inline-flex min-h-11 items-center gap-1 text-sm font-medium text-body hover:text-accent">
+                  更多短片 <ArrowDownIcon />
+                </a>
+              </div>
             </div>
 
             <div className="hero-support-right relative z-10 flex flex-col-reverse gap-5 md:flex-col pb-[clamp(20px,5vh,48px)] md:order-3 md:items-end">
