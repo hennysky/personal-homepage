@@ -29,6 +29,7 @@ export const navLinks = [
   {label: '履历', href: '#track', sectionId: 'track'},
   {label: '小项目', href: '#projects', sectionId: 'projects'},
   {label: '合作', href: '#collab', sectionId: 'collab'},
+  {label: '每日盲区', href: '/daily/'},
   {label: '捏捏宠', href: person.mopet, external: true},
   {label: '书柜', href: person.shelf, external: true},
 ];
