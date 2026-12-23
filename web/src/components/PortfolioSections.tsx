@@ -21,6 +21,7 @@ import {
 } from './Icons';
 
 import {CareerVideo} from './CareerVideo';
+import {DataPipelineVisual} from './DataPipelineVisual';
 import {WorkDemo} from './WorkDemo';
 
 const LakehouseMotionFilm = lazy(() =>
@@ -336,6 +337,7 @@ export function PortfolioSections({
   }, []);
 
   const [metricsRef, metricsVisible] = useInViewOnce<HTMLDivElement>();
+  const [collabRef, collabVisible] = useInViewOnce<HTMLDivElement>();
   const [showFilm, setShowFilm] = useState(false);
   const [selectedIntent, setSelectedIntent] = useState<string>(collabTiers[0].id);
   const [copiedBottom, setCopiedBottom] = useState(false);
@@ -383,8 +385,10 @@ export function PortfolioSections({
             {showFilm && <Suspense fallback={<p>正在加载演示…</p>}><LakehouseMotionFilm /></Suspense>}
           </details>
 
+          <DataPipelineVisual />
+
           {/* 3-Column Horizontal Verified Metrics Strip */}
-          <div ref={metricsRef} className="mt-8 grid divide-y divide-line border-y border-line lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:py-6">
+          <div ref={metricsRef} className="mt-6 grid divide-y divide-line border-y border-line lg:grid-cols-3 lg:divide-x lg:divide-y-0 lg:py-6">
             {campaignMetrics.map((m, idx) => (
               <MetricColumn key={m.id} metric={m} active={metricsVisible} index={idx} />
             ))}
@@ -435,9 +439,18 @@ export function PortfolioSections({
             <h2 className="font-display text-[clamp(26px,3.2vw,42px)] leading-[1.14] font-black tracking-[-0.03em]">
               从土木工程到产品经理
             </h2>
-            <span className="font-mono text-[11.5px] text-mute">
-              我做过游戏和语音社交，也参与过政务审计。现在主要做跨境电商的经营系统。
-            </span>
+            <div className="flex flex-col items-start gap-2 md:items-end">
+              <span className="font-mono text-[11.5px] text-mute">
+                我做过游戏和语音社交，也参与过政务审计。现在主要做跨境电商的经营系统。
+              </span>
+              <a
+                href="/story/"
+                className="inline-flex items-center gap-1 text-[13px] font-semibold text-accent hover:underline"
+              >
+                <span>看完整视差故事页</span>
+                <ArrowUpRightIcon className="size-3.5" />
+              </a>
+            </div>
           </div>
 
           {/* Horizontal 4-Stage Ascending Career Pivot Strip (chronological left → right) */}
@@ -707,33 +720,44 @@ export function PortfolioSections({
                   <WeChatIcon className="size-4" />
                   <span>打开微信名片</span>
                 </button>
-                <div className="w-[236px] max-w-full">
-                  <Suspense
-                    fallback={
-                      <a
-                        href={person.resume}
-                        download={person.resumeFilename}
-                        className="pressable inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-page px-5 text-ui font-semibold text-ink hover:border-ink"
-                      >
-                        <span>先看简历 PDF</span>
-                        <ArrowDownIcon className="size-3.5" />
-                      </a>
-                    }
-                  >
-                    <GlassSlideToConfirm
-                      size="md"
-                      pendingLabel="准备下载…"
-                      successLabel="已开始下载"
-                      resetAfter={2800}
-                      fillClassName="bg-disc text-white"
-                      onConfirm={async () => {
-                        await new Promise((r) => setTimeout(r, 420));
-                        triggerResumeDownload();
-                      }}
+                <div ref={collabRef} className="w-[236px] max-w-full">
+                  {collabVisible ? (
+                    <Suspense
+                      fallback={
+                        <a
+                          href={person.resume}
+                          download={person.resumeFilename}
+                          className="pressable inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-page px-5 text-ui font-semibold text-ink hover:border-ink"
+                        >
+                          <span>先看简历 PDF</span>
+                          <ArrowDownIcon className="size-3.5" />
+                        </a>
+                      }
                     >
-                      向右滑动下载简历
-                    </GlassSlideToConfirm>
-                  </Suspense>
+                      <GlassSlideToConfirm
+                        size="md"
+                        pendingLabel="准备下载…"
+                        successLabel="已开始下载"
+                        resetAfter={2800}
+                        fillClassName="bg-disc text-white"
+                        onConfirm={async () => {
+                          await new Promise((r) => setTimeout(r, 420));
+                          triggerResumeDownload();
+                        }}
+                      >
+                        向右滑动下载简历
+                      </GlassSlideToConfirm>
+                    </Suspense>
+                  ) : (
+                    <a
+                      href={person.resume}
+                      download={person.resumeFilename}
+                      className="pressable inline-flex h-12 w-full items-center justify-center gap-1.5 rounded-full border border-line-strong bg-page px-5 text-ui font-semibold text-ink hover:border-ink"
+                    >
+                      <span>先看简历 PDF</span>
+                      <ArrowDownIcon className="size-3.5" />
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
