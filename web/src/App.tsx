@@ -197,7 +197,13 @@ function FloatingCapsuleNav({
     trigger.current?.focus({preventScroll: true});
   };
   useEffect(() => {
-    if (!visible) setOpen(false);
+    if (!visible) {
+      setOpen(false);
+      return;
+    }
+    const img = new Image();
+    img.src = faces.x_smug.src;
+    img.decode?.().catch(() => {});
   }, [visible]);
 
   return (
@@ -216,7 +222,7 @@ function FloatingCapsuleNav({
         <div className="capsule-row flex items-center gap-2 px-2">
           <a href="#" onClick={() => setOpen(false)}>
             <span className="capsule-face" role="img" aria-label="回到顶部">
-              <img key={portrait} src={portrait} alt="" />
+              <img key={portrait} src={portrait} alt="" decoding="async" />
             </span>
           </a>
           <button ref={trigger} className="flex h-11 min-w-0 flex-auto items-center gap-4 px-4 text-sm font-semibold cursor-pointer"
@@ -236,7 +242,7 @@ function FloatingCapsuleNav({
           {navLinks.map((link, i) => (
             <a key={link.href} href={link.href} target={link.external ? '_blank' : undefined}
               rel="noopener noreferrer" aria-current={link === current ? 'location' : undefined}
-              style={{transitionDelay: open ? 65 + i * 28 + 'ms' : '0ms'}}>
+              style={{transitionDelay: open ? 35 + i * 18 + 'ms' : '0ms'}}>
               {link.label}<span>{link.external ? '↗' : link === current ? '●' : link.sectionId && '0' + (i + 1)}</span>
             </a>
           ))}
