@@ -189,20 +189,27 @@ export function useActiveSection(ids: readonly string[]) {
       .filter((el): el is HTMLElement => Boolean(el));
     if (!elements.length) return;
 
+    let raf = 0;
     const update = () => {
+      raf = 0;
       const line = window.innerHeight * .35;
       const current = elements.find(el => {
         const rect = el.getBoundingClientRect();
         return rect.top <= line && rect.bottom > line;
       });
-      setActive(current?.id ?? '');
+      const next = current?.id ?? '';
+      setActive((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
     };
     update();
-    window.addEventListener('scroll', update, {passive: true});
-    window.addEventListener('resize', update);
+    window.addEventListener('scroll', onScroll, {passive: true});
+    window.addEventListener('resize', onScroll);
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
     };
   }, [ids]);
 

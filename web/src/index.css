@@ -420,9 +420,7 @@ dialog.site-dialog[open] {
 }
 
 dialog.site-dialog::backdrop {
-  background-color: rgb(8 10 16 / 0.74);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: rgb(8 10 16 / 0.78);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -648,7 +646,7 @@ summary:focus-visible {
 .capsule [aria-controls="quick-links"] {white-space:nowrap; justify-content:center}
 .capsule .menu-lines, .capsule .sky-switch, .capsule > div:first-child > a {flex-shrink:0}
 .capsule[data-visible=true] {pointer-events:auto; opacity:1; transform:none}
-.capsule[data-open=true] {width:min(288px,92vw); max-height:min(440px,90dvh); overflow-y:auto}
+.capsule[data-open=true] {width:min(288px,92vw); max-height:min(500px,90dvh); overflow-y:auto}
 .menu-lines::before,.menu-lines::after {
   content:''; display:block; width:16px; height:2px; background:currentColor;
   margin:4px 0; transition:transform .3s;
