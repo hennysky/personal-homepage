@@ -187,18 +187,6 @@ function FloatingCapsuleNav({
 }) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
-  const [away, setAway] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const update = () => {
-      const y = Math.max(0, window.scrollY);
-      if (Math.abs(y - last) < 36) return;
-      setAway(y > last && y > 680);
-      last = y;
-    };
-    window.addEventListener('scroll', update, {passive: true});
-    return () => window.removeEventListener('scroll', update);
-  }, []);
   const current = navLinks.find(link => link.sectionId === activeSection);
   const reading = useReadingLabel(activeSection);
   const label = open ? '导航' : reading || (activeSection === 'work' ? '海纳艺术' :
@@ -220,7 +208,7 @@ function FloatingCapsuleNav({
         }
       }}>
       <div className="depth" data-open={open} onClick={closeMenu} />
-      <nav aria-label="悬浮快捷导航" data-open={open} data-visible={visible} data-away={away && !open}
+      <nav aria-label="悬浮快捷导航" data-open={open} data-visible={visible}
         className="liquid-capsule capsule"
         onBlur={event => {
           if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);

@@ -830,11 +830,6 @@ dialog.site-dialog.career-video[open] {animation:none}
 
 .capsule-label {font-variant-numeric:tabular-nums}
 
-.capsule[data-away=true]:not(:focus-within) {
-  transform: translateY(calc(-100% - 30px));
-  opacity: 0;
-  pointer-events: none;
-}
 .tool-sample, .resource-shelf {
   margin-top: 20px;
   height: 108px;
